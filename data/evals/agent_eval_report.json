@@ -1,0 +1,290 @@
+{
+  "baseline": "hybrid-strict-v1",
+  "configs": {
+    "hybrid-loose-v2": {
+      "aggregate": {
+        "answer_relevance": 0.4146599094322018,
+        "citation_precision": 0.5416666666666666,
+        "citation_recall": 1.0,
+        "faithfulness": 1.0,
+        "numerical_grounding_accuracy": 1.0
+      },
+      "cases": [
+        {
+          "answer_relevance": 0.41586196805020315,
+          "case_id": "TCS.NS-Q1FY26",
+          "citation_precision": 0.5,
+          "citation_recall": 1.0,
+          "faithfulness": 1.0,
+          "grounded": true,
+          "numerical_grounding_accuracy": 1.0,
+          "unsupported_numbers": []
+        },
+        {
+          "answer_relevance": 0.33027672268143304,
+          "case_id": "TCS.NS-Q4FY25",
+          "citation_precision": 0.5,
+          "citation_recall": 1.0,
+          "faithfulness": 1.0,
+          "grounded": true,
+          "numerical_grounding_accuracy": 1.0,
+          "unsupported_numbers": []
+        },
+        {
+          "answer_relevance": 0.29423194619643905,
+          "case_id": "INFY.NS-Q1FY26",
+          "citation_precision": 0.5,
+          "citation_recall": 1.0,
+          "faithfulness": 1.0,
+          "grounded": true,
+          "numerical_grounding_accuracy": 1.0,
+          "unsupported_numbers": []
+        },
+        {
+          "answer_relevance": 0.29423194619643905,
+          "case_id": "INFY.NS-Q2FY26",
+          "citation_precision": 0.5,
+          "citation_recall": 1.0,
+          "faithfulness": 1.0,
+          "grounded": true,
+          "numerical_grounding_accuracy": 1.0,
+          "unsupported_numbers": []
+        },
+        {
+          "answer_relevance": 0.4658730205033092,
+          "case_id": "RELIANCE.NS-Q1FY26",
+          "citation_precision": 0.5,
+          "citation_recall": 1.0,
+          "faithfulness": 1.0,
+          "grounded": true,
+          "numerical_grounding_accuracy": 1.0,
+          "unsupported_numbers": []
+        },
+        {
+          "answer_relevance": 0.4658730205033092,
+          "case_id": "RELIANCE.NS-Q2FY26",
+          "citation_precision": 0.5,
+          "citation_recall": 1.0,
+          "faithfulness": 1.0,
+          "grounded": true,
+          "numerical_grounding_accuracy": 1.0,
+          "unsupported_numbers": []
+        },
+        {
+          "answer_relevance": 0.5570004976364037,
+          "case_id": "HDFCBANK.NS-Q1FY26",
+          "citation_precision": 1.0,
+          "citation_recall": 1.0,
+          "faithfulness": 1.0,
+          "grounded": true,
+          "numerical_grounding_accuracy": 1.0,
+          "unsupported_numbers": []
+        },
+        {
+          "answer_relevance": 0.504452962610582,
+          "case_id": "HDFCBANK.NS-Q3FY26",
+          "citation_precision": 0.5,
+          "citation_recall": 1.0,
+          "faithfulness": 1.0,
+          "grounded": true,
+          "numerical_grounding_accuracy": 1.0,
+          "unsupported_numbers": []
+        },
+        {
+          "answer_relevance": 0.44405303578688576,
+          "case_id": "AAPL-Q3FY25",
+          "citation_precision": 0.5,
+          "citation_recall": 1.0,
+          "faithfulness": 1.0,
+          "grounded": true,
+          "numerical_grounding_accuracy": 1.0,
+          "unsupported_numbers": []
+        },
+        {
+          "answer_relevance": 0.428193998794497,
+          "case_id": "AAPL-Q4FY25",
+          "citation_precision": 0.5,
+          "citation_recall": 1.0,
+          "faithfulness": 1.0,
+          "grounded": true,
+          "numerical_grounding_accuracy": 1.0,
+          "unsupported_numbers": []
+        },
+        {
+          "answer_relevance": 0.3871290027153088,
+          "case_id": "MSFT-Q1FY26",
+          "citation_precision": 0.5,
+          "citation_recall": 1.0,
+          "faithfulness": 1.0,
+          "grounded": true,
+          "numerical_grounding_accuracy": 1.0,
+          "unsupported_numbers": []
+        },
+        {
+          "answer_relevance": 0.38874079151161206,
+          "case_id": "MSFT-Q4FY25",
+          "citation_precision": 0.5,
+          "citation_recall": 1.0,
+          "faithfulness": 1.0,
+          "grounded": true,
+          "numerical_grounding_accuracy": 1.0,
+          "unsupported_numbers": []
+        }
+      ],
+      "drift_vs_baseline": {
+        "answer_relevance": 0.027487091570596867,
+        "citation_precision": -0.04166666666666674,
+        "citation_recall": 0.0,
+        "faithfulness": 0.0,
+        "numerical_grounding_accuracy": 0.0
+      },
+      "max_sentences": 5,
+      "model": "extractive-template-v2",
+      "name": "hybrid-loose-v2",
+      "prompt": "Use the top five filing excerpts and include every relevant detail.",
+      "top_k": 5
+    },
+    "hybrid-strict-v1": {
+      "aggregate": {
+        "answer_relevance": 0.38717281786160496,
+        "citation_precision": 0.5833333333333334,
+        "citation_recall": 1.0,
+        "faithfulness": 1.0,
+        "numerical_grounding_accuracy": 1.0
+      },
+      "cases": [
+        {
+          "answer_relevance": 0.46282572343510037,
+          "case_id": "TCS.NS-Q1FY26",
+          "citation_precision": 0.5,
+          "citation_recall": 1.0,
+          "faithfulness": 1.0,
+          "grounded": true,
+          "numerical_grounding_accuracy": 1.0,
+          "unsupported_numbers": []
+        },
+        {
+          "answer_relevance": 0.1932219348329695,
+          "case_id": "TCS.NS-Q4FY25",
+          "citation_precision": 0.5,
+          "citation_recall": 1.0,
+          "faithfulness": 1.0,
+          "grounded": true,
+          "numerical_grounding_accuracy": 1.0,
+          "unsupported_numbers": []
+        },
+        {
+          "answer_relevance": 0.23047023921823762,
+          "case_id": "INFY.NS-Q1FY26",
+          "citation_precision": 0.5,
+          "citation_recall": 1.0,
+          "faithfulness": 1.0,
+          "grounded": true,
+          "numerical_grounding_accuracy": 1.0,
+          "unsupported_numbers": []
+        },
+        {
+          "answer_relevance": 0.23047023921823762,
+          "case_id": "INFY.NS-Q2FY26",
+          "citation_precision": 0.5,
+          "citation_recall": 1.0,
+          "faithfulness": 1.0,
+          "grounded": true,
+          "numerical_grounding_accuracy": 1.0,
+          "unsupported_numbers": []
+        },
+        {
+          "answer_relevance": 0.4658730205033092,
+          "case_id": "RELIANCE.NS-Q1FY26",
+          "citation_precision": 0.5,
+          "citation_recall": 1.0,
+          "faithfulness": 1.0,
+          "grounded": true,
+          "numerical_grounding_accuracy": 1.0,
+          "unsupported_numbers": []
+        },
+        {
+          "answer_relevance": 0.4658730205033092,
+          "case_id": "RELIANCE.NS-Q2FY26",
+          "citation_precision": 0.5,
+          "citation_recall": 1.0,
+          "faithfulness": 1.0,
+          "grounded": true,
+          "numerical_grounding_accuracy": 1.0,
+          "unsupported_numbers": []
+        },
+        {
+          "answer_relevance": 0.5718765614679623,
+          "case_id": "HDFCBANK.NS-Q1FY26",
+          "citation_precision": 1.0,
+          "citation_recall": 1.0,
+          "faithfulness": 1.0,
+          "grounded": true,
+          "numerical_grounding_accuracy": 1.0,
+          "unsupported_numbers": []
+        },
+        {
+          "answer_relevance": 0.5032858435258678,
+          "case_id": "HDFCBANK.NS-Q3FY26",
+          "citation_precision": 1.0,
+          "citation_recall": 1.0,
+          "faithfulness": 1.0,
+          "grounded": true,
+          "numerical_grounding_accuracy": 1.0,
+          "unsupported_numbers": []
+        },
+        {
+          "answer_relevance": 0.4126381832432261,
+          "case_id": "AAPL-Q3FY25",
+          "citation_precision": 0.5,
+          "citation_recall": 1.0,
+          "faithfulness": 1.0,
+          "grounded": true,
+          "numerical_grounding_accuracy": 1.0,
+          "unsupported_numbers": []
+        },
+        {
+          "answer_relevance": 0.37744206160128047,
+          "case_id": "AAPL-Q4FY25",
+          "citation_precision": 0.5,
+          "citation_recall": 1.0,
+          "faithfulness": 1.0,
+          "grounded": true,
+          "numerical_grounding_accuracy": 1.0,
+          "unsupported_numbers": []
+        },
+        {
+          "answer_relevance": 0.3682935492352595,
+          "case_id": "MSFT-Q1FY26",
+          "citation_precision": 0.5,
+          "citation_recall": 1.0,
+          "faithfulness": 1.0,
+          "grounded": true,
+          "numerical_grounding_accuracy": 1.0,
+          "unsupported_numbers": []
+        },
+        {
+          "answer_relevance": 0.36380343755449945,
+          "case_id": "MSFT-Q4FY25",
+          "citation_precision": 0.5,
+          "citation_recall": 1.0,
+          "faithfulness": 1.0,
+          "grounded": true,
+          "numerical_grounding_accuracy": 1.0,
+          "unsupported_numbers": []
+        }
+      ],
+      "drift_vs_baseline": {},
+      "max_sentences": 3,
+      "model": "extractive-template-v1",
+      "name": "hybrid-strict-v1",
+      "prompt": "Answer only with exact figures from the cited filing excerpts.",
+      "top_k": 3
+    }
+  },
+  "corpus": {
+    "cases": 12,
+    "chunks": 12
+  },
+  "generated_at": "2026-12-28T19:48:45.222979+00:00"
+}
