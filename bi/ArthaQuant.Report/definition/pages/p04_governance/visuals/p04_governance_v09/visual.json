@@ -1,0 +1,204 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "name": "p04_governance_v09",
+  "position": {
+    "x": 794,
+    "y": 742,
+    "z": 9000,
+    "width": 1106,
+    "height": 318,
+    "tabOrder": 9000
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_audit_ledger"
+                    }
+                  },
+                  "Property": "Seq"
+                }
+              },
+              "queryRef": "fact_audit_ledger.Seq",
+              "nativeQueryRef": "Seq"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_audit_ledger"
+                    }
+                  },
+                  "Property": "Timestamp"
+                }
+              },
+              "queryRef": "fact_audit_ledger.Timestamp",
+              "nativeQueryRef": "Timestamp"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_audit_ledger"
+                    }
+                  },
+                  "Property": "Actor"
+                }
+              },
+              "queryRef": "fact_audit_ledger.Actor",
+              "nativeQueryRef": "Actor"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_audit_ledger"
+                    }
+                  },
+                  "Property": "Action"
+                }
+              },
+              "queryRef": "fact_audit_ledger.Action",
+              "nativeQueryRef": "Action"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_audit_ledger"
+                    }
+                  },
+                  "Property": "Previous Hash (short)"
+                }
+              },
+              "queryRef": "fact_audit_ledger.Previous Hash (short)",
+              "nativeQueryRef": "Previous Hash (short)",
+              "displayName": "Previous Hash"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_audit_ledger"
+                    }
+                  },
+                  "Property": "Hash (short)"
+                }
+              },
+              "queryRef": "fact_audit_ledger.Hash (short)",
+              "nativeQueryRef": "Hash (short)",
+              "displayName": "Hash"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_audit_ledger"
+                    }
+                  },
+                  "Property": "Chain OK"
+                }
+              },
+              "queryRef": "fact_audit_ledger.Chain OK",
+              "nativeQueryRef": "Chain OK"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Column": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "fact_audit_ledger"
+                  }
+                },
+                "Property": "Seq"
+              }
+            },
+            "direction": "Ascending"
+          }
+        ],
+        "isDefaultSort": true
+      }
+    },
+    "drillFilterOtherVisuals": true,
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Audit log'"
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "12D"
+                }
+              }
+            },
+            "fontFamily": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Segoe UI Semibold'"
+                }
+              }
+            },
+            "fontColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#111827'"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "objects": {
+      "total": [
+        {
+          "properties": {
+            "totals": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

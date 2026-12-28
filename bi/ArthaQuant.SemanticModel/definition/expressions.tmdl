@@ -1,0 +1,5 @@
+/// Full path to the repo's data\\bi_marts folder
+expression DataFolder = "C:\\Users\\nishant\\Projects\\arthaquant\\data\\bi_marts" meta [IsParameterQuery = true, Type = "Text", IsParameterQueryRequired = true]
+	lineageTag: 8ff2101b-1c48-51a4-8534-6d892dffc9a4
+
+	annotation PBI_ResultType = Text

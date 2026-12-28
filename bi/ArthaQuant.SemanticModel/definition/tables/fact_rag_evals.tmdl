@@ -1,0 +1,101 @@
+/// AgentEval RAG cases, config x case
+table fact_rag_evals
+	lineageTag: f3173f25-7862-57fa-95b4-8f805a6b3ccf
+
+	column Date
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: 74c79ca0-a629-57fe-9f60-208c283c66b8
+		summarizeBy: none
+		sourceColumn: date
+
+		annotation SummarizationSetBy = Automatic
+		annotation UnderlyingDateTimeDataType = Date
+
+
+	column Config
+		dataType: string
+		lineageTag: a7e661d8-0b93-5694-9a3e-3c34a1e0ee67
+		summarizeBy: none
+		sourceColumn: config
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Eval Case'
+		dataType: string
+		lineageTag: 395947b7-2bc7-5580-ba4c-ed3532315107
+		summarizeBy: none
+		sourceColumn: case_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column Ticker
+		dataType: string
+		lineageTag: 4b5a5d6e-71d1-541b-9cec-0896bd81f671
+		summarizeBy: none
+		sourceColumn: ticker
+
+		annotation SummarizationSetBy = Automatic
+
+	column Grounded
+		dataType: boolean
+		lineageTag: 1e7049f2-7814-52b5-9944-5aa06f8353ab
+		summarizeBy: none
+		sourceColumn: grounded
+
+		annotation SummarizationSetBy = Automatic
+
+	column Faithfulness
+		dataType: double
+		formatString: 0.000
+		lineageTag: f54ec59e-fabc-5259-a85e-99cd475fb5aa
+		summarizeBy: none
+		sourceColumn: faithfulness
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Citation Precision'
+		dataType: double
+		formatString: 0.000
+		lineageTag: b4ea9300-8d11-54bc-be90-012d85cec316
+		summarizeBy: none
+		sourceColumn: citation_precision
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Citation Recall'
+		dataType: double
+		formatString: 0.000
+		lineageTag: 49f91d5d-8860-5cc4-b90f-46243d12cd49
+		summarizeBy: none
+		sourceColumn: citation_recall
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Numeric Accuracy'
+		dataType: double
+		formatString: 0.000
+		lineageTag: be38d9cf-803c-5c88-8bde-296176cc1fa2
+		summarizeBy: none
+		sourceColumn: numerical_grounding_accuracy
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Answer Relevance'
+		dataType: double
+		formatString: 0.000
+		lineageTag: f0c1d288-4eb1-5584-9e4e-1e00f3c4329d
+		summarizeBy: none
+		sourceColumn: answer_relevance
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fact_rag_evals = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document ( File.Contents ( DataFolder & "\fact_rag_evals.csv" ), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv] ),
+				    Headers = Table.PromoteHeaders ( Source, [PromoteAllScalars = true] ),
+				    Typed = Table.TransformColumnTypes ( Headers, {{"date", type date}, {"config", type text}, {"case_id", type text}, {"ticker", type text}, {"grounded", type logical}, {"faithfulness", type number}, {"citation_precision", type number}, {"citation_recall", type number}, {"numerical_grounding_accuracy", type number}, {"answer_relevance", type number}}, "en-US" )
+				in
+				    Typed

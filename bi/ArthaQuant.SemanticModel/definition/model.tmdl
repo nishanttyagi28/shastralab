@@ -1,0 +1,18 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	discourageImplicitMeasures
+	sourceQueryCulture: en-US
+
+annotation PBI_QueryOrder = ["DataFolder", "dim_ticker", "dim_date", "fact_backtest_daily", "fact_regimes_vol", "fact_model_forecasts", "fact_rag_evals", "fact_audit_ledger", "_Measures"]
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+ref table dim_ticker
+ref table dim_date
+ref table fact_backtest_daily
+ref table fact_regimes_vol
+ref table fact_model_forecasts
+ref table fact_rag_evals
+ref table fact_audit_ledger
+ref table _Measures

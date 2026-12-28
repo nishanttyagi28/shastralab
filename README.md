@@ -92,6 +92,27 @@ last observed price date (`2026-12-28` US, `2026-12-24` NSE) using a causal feat
 window. `.gitignore` does not ignore `*.sqlite`; the file is intentionally left under
 `data/` (not deleted, not added to `.gitignore`).
 
+## Power BI dashboard
+
+Open `bi/ArthaQuant.pbip` in Power BI Desktop. The report reads the CSV marts in `data/bi_marts`.
+If the files move, change the `DataFolder` parameter in Power Query.
+
+The report uses a white canvas, dark text and a light theme (`arthaquant-light.json`).
+Pages:
+
+1. **Portfolio & Backtest** — equity curve, drawdown, and return, Sharpe, max drawdown, CVaR (95%) and trades by ticker.
+2. **Regimes & Volatility** — HMM regime days by ticker, GARCH volatility against realized volatility, and the regime mix.
+3. **Return Forecasts** — 5-day RMSE and MAE for PatchTST, naive and ridge, plus the latest PatchTST forecast.
+4. **Filing QA & Audit** — faithfulness, numeric accuracy and citation scores by retrieval config and eval case, plus the hash-chained audit log.
+
+![Portfolio and Backtest](docs/screenshots/01_portfolio_backtest.png)
+
+![Regimes and Volatility](docs/screenshots/02_regimes_volatility.png)
+
+![Return Forecasts](docs/screenshots/03_return_forecasts.png)
+
+![Filing QA and Audit](docs/screenshots/04_filing_qa_audit.png)
+
 ## API
 
 ```powershell
@@ -147,3 +168,5 @@ synthetic fixtures and finish in about 25 seconds.
 | `arthaquant/api/app.py` | typed FastAPI backend over warehouse, RAG and ledger |
 | `arthaquant/bi_export/exporter.py` | star-schema mart builder, CSV exporter and `SCHEMA.md` |
 | `tests/` | data, quant, model, RAG/eval/governance, API and BI tests |
+| `bi/` | Power BI project (`ArthaQuant.pbip`), light theme and `build_pbip.py` |
+| `docs/screenshots/` | Power BI page screenshots |

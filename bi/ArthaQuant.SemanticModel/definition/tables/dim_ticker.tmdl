@@ -1,0 +1,62 @@
+/// One row per instrument; PORTFOLIO is the equal-weight momentum portfolio
+table dim_ticker
+	lineageTag: 6bd476cb-aea8-5257-86e1-c61b4665448d
+
+	column Ticker
+		dataType: string
+		isKey
+		lineageTag: 9aeec38b-9134-5058-844a-27dd11981f6d
+		summarizeBy: none
+		sourceColumn: ticker
+
+		annotation SummarizationSetBy = Automatic
+
+	column Company
+		dataType: string
+		lineageTag: 309c6d9c-eb28-5787-92e6-14d6a7d21b09
+		summarizeBy: none
+		sourceColumn: company_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column Sector
+		dataType: string
+		lineageTag: 8c3111f8-299f-56c7-9a2e-b47fe7528bf9
+		summarizeBy: none
+		sourceColumn: sector
+
+		annotation SummarizationSetBy = Automatic
+
+	column Currency
+		dataType: string
+		lineageTag: 731cd412-0bf4-5732-be8d-a98bcbda26ca
+		summarizeBy: none
+		sourceColumn: currency
+
+		annotation SummarizationSetBy = Automatic
+
+	column Exchange
+		dataType: string
+		lineageTag: 024e6a31-eef7-59a0-9ec9-aadd3432f6af
+		summarizeBy: none
+		sourceColumn: exchange
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Asset Class'
+		dataType: string
+		lineageTag: 185b84f2-7fad-5ec6-98e6-a96627f9ae73
+		summarizeBy: none
+		sourceColumn: asset_class
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_ticker = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document ( File.Contents ( DataFolder & "\dim_ticker.csv" ), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv] ),
+				    Headers = Table.PromoteHeaders ( Source, [PromoteAllScalars = true] ),
+				    Typed = Table.TransformColumnTypes ( Headers, {{"ticker", type text}, {"company_name", type text}, {"sector", type text}, {"currency", type text}, {"exchange", type text}, {"asset_class", type text}}, "en-US" )
+				in
+				    Typed

@@ -1,0 +1,35 @@
+relationship 7d82220d-8700-59f5-a3bd-fb6fed50d94f
+	fromColumn: fact_backtest_daily.Ticker
+	toColumn: dim_ticker.Ticker
+
+relationship f4e28cbb-859a-5584-a089-e44420989152
+	fromColumn: fact_backtest_daily.Date
+	toColumn: dim_date.Date
+
+relationship b16553f9-b2b5-52d4-8d4f-8e8d64fe8906
+	fromColumn: fact_regimes_vol.Ticker
+	toColumn: dim_ticker.Ticker
+
+relationship e481030c-bf81-5a39-939c-1b56f7e580b4
+	fromColumn: fact_regimes_vol.Date
+	toColumn: dim_date.Date
+
+relationship f607bbb0-d0ce-5303-b53a-51b39ee4c970
+	fromColumn: fact_model_forecasts.Ticker
+	toColumn: dim_ticker.Ticker
+
+relationship 31c6bcc1-ea05-5c67-96b3-218acedc549d
+	fromColumn: fact_model_forecasts.'Forecast Date'
+	toColumn: dim_date.Date
+
+relationship 47c4b5bc-c69c-5652-9c27-db02c3b3b795
+	fromColumn: fact_rag_evals.Ticker
+	toColumn: dim_ticker.Ticker
+
+relationship 222092ac-5d6e-5cee-9612-9c0d0fbde7d0
+	fromColumn: fact_rag_evals.Date
+	toColumn: dim_date.Date
+
+relationship 4891ae14-5271-58d2-b3df-f7b99b82d4cb
+	fromColumn: fact_audit_ledger.Date
+	toColumn: dim_date.Date

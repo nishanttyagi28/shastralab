@@ -1,0 +1,76 @@
+/// HMM regime and GARCH(1,1) volatility, ticker x date
+table fact_regimes_vol
+	lineageTag: 5154900a-efcc-5894-aa18-cbc4e804abcc
+
+	column Date
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: 4122890a-6e9b-550a-826e-2c2cfb7872c6
+		summarizeBy: none
+		sourceColumn: date
+
+		annotation SummarizationSetBy = Automatic
+		annotation UnderlyingDateTimeDataType = Date
+
+
+	column Ticker
+		dataType: string
+		lineageTag: f613a2b8-6828-5d1f-8c51-1d0d2726b2b9
+		summarizeBy: none
+		sourceColumn: ticker
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Regime Code'
+		dataType: int64
+		formatString: 0
+		lineageTag: fbbe80f8-c50b-5ea7-9c00-c0651c76b1b3
+		summarizeBy: none
+		sourceColumn: regime
+
+		annotation SummarizationSetBy = Automatic
+
+	column Regime
+		dataType: string
+		lineageTag: df1cad3d-2c8a-54e0-ad61-93c264afbfb7
+		summarizeBy: none
+		sourceColumn: regime_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column Probability
+		dataType: double
+		formatString: 0.00%
+		lineageTag: 03ca311b-e5a6-545d-934c-5db1a1138923
+		summarizeBy: none
+		sourceColumn: probability
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'GARCH Vol'
+		dataType: double
+		formatString: 0.00%
+		lineageTag: ef9314c0-b233-5b2b-9979-35b79820aadb
+		summarizeBy: none
+		sourceColumn: sigma_annual
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Realized Vol'
+		dataType: double
+		formatString: 0.00%
+		lineageTag: a1ce118e-c945-5fce-b74d-48ce8522e511
+		summarizeBy: none
+		sourceColumn: realized_vol_21d
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fact_regimes_vol = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document ( File.Contents ( DataFolder & "\fact_regimes_vol.csv" ), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv] ),
+				    Headers = Table.PromoteHeaders ( Source, [PromoteAllScalars = true] ),
+				    Typed = Table.TransformColumnTypes ( Headers, {{"date", type date}, {"ticker", type text}, {"regime", Int64.Type}, {"regime_name", type text}, {"probability", type number}, {"sigma_annual", type number}, {"realized_vol_21d", type number}}, "en-US" )
+				in
+				    Typed

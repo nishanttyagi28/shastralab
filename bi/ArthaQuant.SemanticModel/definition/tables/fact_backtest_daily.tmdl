@@ -1,0 +1,95 @@
+/// Walk-forward backtest, ticker x date: position, net return, equity
+table fact_backtest_daily
+	lineageTag: eb050092-2199-5aa7-9e77-02972d930e9d
+
+	column Date
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: 516cca65-1470-5fdf-822f-7f40f51f4c68
+		summarizeBy: none
+		sourceColumn: date
+
+		annotation SummarizationSetBy = Automatic
+		annotation UnderlyingDateTimeDataType = Date
+
+
+	column Ticker
+		dataType: string
+		lineageTag: e5011710-ed22-58bb-9241-f5177925dbaf
+		summarizeBy: none
+		sourceColumn: ticker
+
+		annotation SummarizationSetBy = Automatic
+
+	column Position
+		dataType: double
+		formatString: #,##0.00
+		lineageTag: 9b330b56-a51f-5904-bf5c-1b7544304c4c
+		summarizeBy: none
+		sourceColumn: position
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Net Return'
+		dataType: double
+		formatString: 0.00%
+		lineageTag: 41f1ab6d-9be7-5785-8b69-93ce232a83a9
+		summarizeBy: none
+		sourceColumn: net_return
+
+		annotation SummarizationSetBy = Automatic
+
+	column Equity
+		dataType: double
+		formatString: 0.00
+		lineageTag: 8857a488-e2e4-5037-bc89-17ceac2cf071
+		summarizeBy: none
+		sourceColumn: equity
+
+		annotation SummarizationSetBy = Automatic
+
+	column Drawdown = 
+			VAR peak =
+			    CALCULATE (
+			        MAX ( fact_backtest_daily[Equity] ),
+			        ALLEXCEPT ( fact_backtest_daily, fact_backtest_daily[Ticker] ),
+			        fact_backtest_daily[Date] <= EARLIER ( fact_backtest_daily[Date] )
+			    )
+			RETURN DIVIDE ( fact_backtest_daily[Equity], peak ) - 1
+		dataType: double
+		formatString: 0.00%
+		lineageTag: 163c620c-10cc-5fa8-8523-9b290c84a8bb
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Trade Event' = 
+			VAR prevDate =
+			    CALCULATE (
+			        MAX ( fact_backtest_daily[Date] ),
+			        ALLEXCEPT ( fact_backtest_daily, fact_backtest_daily[Ticker] ),
+			        fact_backtest_daily[Date] < EARLIER ( fact_backtest_daily[Date] )
+			    )
+			VAR prevPos =
+			    CALCULATE (
+			        MAX ( fact_backtest_daily[Position] ),
+			        ALLEXCEPT ( fact_backtest_daily, fact_backtest_daily[Ticker] ),
+			        fact_backtest_daily[Date] = prevDate
+			    )
+			RETURN IF ( fact_backtest_daily[Position] <> COALESCE ( prevPos, 0 ), 1, 0 )
+		dataType: int64
+		formatString: 0
+		lineageTag: b0fa6937-9f79-5027-9dea-a02cc1d8a915
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fact_backtest_daily = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document ( File.Contents ( DataFolder & "\fact_backtest_daily.csv" ), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv] ),
+				    Headers = Table.PromoteHeaders ( Source, [PromoteAllScalars = true] ),
+				    Typed = Table.TransformColumnTypes ( Headers, {{"date", type date}, {"ticker", type text}, {"position", type number}, {"net_return", type number}, {"equity", type number}}, "en-US" )
+				in
+				    Typed

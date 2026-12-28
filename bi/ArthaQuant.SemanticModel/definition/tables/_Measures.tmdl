@@ -1,0 +1,223 @@
+table _Measures
+	lineageTag: da77de85-406f-5fce-a1ae-5761162e1afd
+
+	measure 'Scope Ticker' = IF ( HASONEVALUE ( dim_ticker[Ticker] ), SELECTEDVALUE ( dim_ticker[Ticker] ), "PORTFOLIO" )
+		displayFolder: Backtest
+		lineageTag: b89bde32-0d1c-542d-b821-4d599e71f293
+
+	measure 'Total Return' = 
+			VAR t = [Scope Ticker]
+			VAR d0 = CALCULATE ( MIN ( fact_backtest_daily[Date] ), dim_ticker[Ticker] = t )
+			VAR d1 = CALCULATE ( MAX ( fact_backtest_daily[Date] ), dim_ticker[Ticker] = t )
+			VAR e0 = CALCULATE ( MAX ( fact_backtest_daily[Equity] ), dim_ticker[Ticker] = t, fact_backtest_daily[Date] = d0 )
+			VAR e1 = CALCULATE ( MAX ( fact_backtest_daily[Equity] ), dim_ticker[Ticker] = t, fact_backtest_daily[Date] = d1 )
+			RETURN DIVIDE ( e1, e0 ) - 1
+		formatString: 0.00%
+		displayFolder: Backtest
+		lineageTag: 9d117bca-04d5-5532-aeaa-fb3e8d214474
+
+	measure 'Sharpe' = 
+			VAR t = [Scope Ticker]
+			VAR mu = CALCULATE ( AVERAGE ( fact_backtest_daily[Net Return] ), dim_ticker[Ticker] = t )
+			VAR sd = CALCULATE ( STDEV.S ( fact_backtest_daily[Net Return] ), dim_ticker[Ticker] = t )
+			RETURN DIVIDE ( mu, sd ) * SQRT ( 252 )
+		formatString: 0.000
+		displayFolder: Backtest
+		lineageTag: 3be0b55d-0bfc-5cab-bac3-d35dcc1b689a
+
+	measure 'Max Drawdown' = 
+			VAR t = [Scope Ticker]
+			RETURN CALCULATE ( MIN ( fact_backtest_daily[Drawdown] ), FILTER ( ALL ( dim_ticker[Ticker] ), dim_ticker[Ticker] = t ) )
+		formatString: 0.00%
+		displayFolder: Backtest
+		lineageTag: b3121fd8-603b-5097-bc20-445ca540d6a4
+
+	measure 'CVaR (95%)' = 
+			VAR t = [Scope Ticker]
+			VAR q = CALCULATE ( PERCENTILE.INC ( fact_backtest_daily[Net Return], 0.05 ), dim_ticker[Ticker] = t )
+			RETURN CALCULATE ( AVERAGE ( fact_backtest_daily[Net Return] ), dim_ticker[Ticker] = t, fact_backtest_daily[Net Return] <= q )
+		formatString: 0.00%
+		displayFolder: Backtest
+		lineageTag: c9292ec6-ce47-553a-a89d-f3e461fa45c3
+
+	measure 'Trades' = 
+			VAR t = [Scope Ticker]
+			RETURN CALCULATE ( SUM ( fact_backtest_daily[Trade Event] ), FILTER ( ALL ( dim_ticker[Ticker] ), dim_ticker[Ticker] = t ) )
+		formatString: #,##0
+		displayFolder: Backtest
+		lineageTag: 327e34fd-a962-5c16-8434-995b1c29202a
+
+	measure 'Tickers' = CALCULATE ( DISTINCTCOUNT ( fact_backtest_daily[Ticker] ), dim_ticker[Ticker] <> "PORTFOLIO" )
+		formatString: #,##0
+		displayFolder: Backtest
+		lineageTag: d619eb43-3673-55c2-8899-8410bb4bd411
+
+	measure 'Equity' = MAX ( fact_backtest_daily[Equity] )
+		formatString: 0.00
+		displayFolder: Backtest
+		lineageTag: 03bb0d15-31ef-563e-8a49-16e923efcb2b
+
+	measure 'Drawdown' = 
+			VAR t = [Scope Ticker]
+			RETURN CALCULATE ( MIN ( fact_backtest_daily[Drawdown] ), FILTER ( ALL ( dim_ticker[Ticker] ), dim_ticker[Ticker] = t ) )
+		formatString: 0.00%
+		displayFolder: Backtest
+		lineageTag: e6b939fa-ed9e-530b-9813-bf0fa005636a
+
+	measure 'Ticker Total Return' = [Total Return]
+		formatString: 0.00%
+		displayFolder: Backtest
+		lineageTag: 85a8dc10-cfc2-523e-a1b8-0ecf2cbf87d3
+
+	measure 'Ticker Sharpe' = [Sharpe]
+		formatString: 0.000
+		displayFolder: Backtest
+		lineageTag: 877143b2-2431-56d3-bc9c-b60389e979cc
+
+	measure 'Ticker Max Drawdown' = [Max Drawdown]
+		formatString: 0.00%
+		displayFolder: Backtest
+		lineageTag: 7bf47043-d7eb-5cf0-aacf-09400f492ab4
+
+	measure 'Ticker CVaR 95%' = [CVaR (95%)]
+		formatString: 0.00%
+		displayFolder: Backtest
+		lineageTag: d2c6ff96-a7ac-5dde-9c03-ee1d9a0cfa68
+
+	measure 'Ticker Trades' = [Trades]
+		formatString: #,##0
+		displayFolder: Backtest
+		lineageTag: 88edb205-f6ab-5cc0-8a27-627148080e02
+
+	measure 'Bull Days' = CALCULATE ( COUNTROWS ( fact_regimes_vol ), fact_regimes_vol[Regime] = "Bull" )
+		formatString: #,##0
+		displayFolder: Regimes
+		lineageTag: 08cfbb26-1285-5c70-876b-26aaa85fb479
+
+	measure 'Sideways Days' = CALCULATE ( COUNTROWS ( fact_regimes_vol ), fact_regimes_vol[Regime] = "Sideways" )
+		formatString: #,##0
+		displayFolder: Regimes
+		lineageTag: 7c389521-92a0-573d-b28b-58ea345c3c96
+
+	measure 'Stress Days' = CALCULATE ( COUNTROWS ( fact_regimes_vol ), fact_regimes_vol[Regime] = "Stress" )
+		formatString: #,##0
+		displayFolder: Regimes
+		lineageTag: 51584028-f172-5dbd-a374-b392f931b87d
+
+	measure 'Regime Days' = COUNTROWS ( fact_regimes_vol )
+		formatString: #,##0
+		displayFolder: Regimes
+		lineageTag: 3115be09-04f3-5d29-8225-132631926069
+
+	measure 'Latest GARCH Vol' = AVERAGEX ( VALUES ( fact_regimes_vol[Ticker] ), VAR ld = CALCULATE ( MAX ( fact_regimes_vol[Date] ) ) RETURN CALCULATE ( AVERAGE ( fact_regimes_vol[GARCH Vol] ), fact_regimes_vol[Date] = ld ) )
+		formatString: 0.00%
+		displayFolder: Regimes
+		lineageTag: 16c40ce0-b76d-56ea-b38d-4ad1b5c190f0
+
+	measure 'GARCH Vol' = AVERAGE ( fact_regimes_vol[GARCH Vol] )
+		formatString: 0.00%
+		displayFolder: Regimes
+		lineageTag: 594ed191-b2de-557e-84bf-d227ede8977b
+
+	measure 'Realized Vol' = AVERAGE ( fact_regimes_vol[Realized Vol] )
+		formatString: 0.00%
+		displayFolder: Regimes
+		lineageTag: 07e29d93-6ec9-5974-88ac-486d148e7f79
+
+	measure 'PatchTST RMSE' = CALCULATE ( AVERAGE ( fact_model_forecasts[5-Day RMSE] ), fact_model_forecasts[Model] = "patchtst" )
+		formatString: 0.0000
+		displayFolder: Models
+		lineageTag: 367c6490-644d-53c1-96a9-4f0ac835f94e
+
+	measure 'Naive RMSE' = CALCULATE ( AVERAGE ( fact_model_forecasts[5-Day RMSE] ), fact_model_forecasts[Model] = "naive" )
+		formatString: 0.0000
+		displayFolder: Models
+		lineageTag: 9d606191-8bdf-5b72-8da4-ae2f6f15ff9c
+
+	measure 'Ridge RMSE' = CALCULATE ( AVERAGE ( fact_model_forecasts[5-Day RMSE] ), fact_model_forecasts[Model] = "ridge" )
+		formatString: 0.0000
+		displayFolder: Models
+		lineageTag: d73165c3-5ee7-5fc6-b112-4d4a2abe4557
+
+	measure 'Lift vs Naive' = 1 - DIVIDE ( [PatchTST RMSE], [Naive RMSE] )
+		formatString: 0.00%
+		displayFolder: Models
+		lineageTag: 6dae52f8-bd21-5049-8bb1-7396c974f902
+
+	measure 'Lift vs Ridge' = 1 - DIVIDE ( [PatchTST RMSE], [Ridge RMSE] )
+		formatString: 0.00%
+		displayFolder: Models
+		lineageTag: bd57519c-184a-5144-95ff-e5f0073ba7cb
+
+	measure '5-Day RMSE' = AVERAGE ( fact_model_forecasts[5-Day RMSE] )
+		formatString: 0.0000
+		displayFolder: Models
+		lineageTag: a324b21d-8a39-5fb1-a48a-f3891a9eee69
+
+	measure '5-Day MAE' = AVERAGE ( fact_model_forecasts[5-Day MAE] )
+		formatString: 0.0000
+		displayFolder: Models
+		lineageTag: a87cbd13-8db0-589f-a199-63cfc2d7924c
+
+	measure 'Faithfulness' = CALCULATE ( AVERAGE ( fact_rag_evals[Faithfulness] ), KEEPFILTERS ( fact_rag_evals[Config] = "hybrid-strict-v1" ) )
+		formatString: 0.000
+		displayFolder: Governance
+		lineageTag: ee44d432-cff3-50b0-9297-54905e9484b4
+
+	measure 'Numeric Accuracy' = CALCULATE ( AVERAGE ( fact_rag_evals[Numeric Accuracy] ), KEEPFILTERS ( fact_rag_evals[Config] = "hybrid-strict-v1" ) )
+		formatString: 0.000
+		displayFolder: Governance
+		lineageTag: 71967143-cfe4-5fba-883b-c635bbc7a19a
+
+	measure 'Citation Precision' = CALCULATE ( AVERAGE ( fact_rag_evals[Citation Precision] ), KEEPFILTERS ( fact_rag_evals[Config] = "hybrid-strict-v1" ) )
+		formatString: 0.000
+		displayFolder: Governance
+		lineageTag: 3efb980f-6ca5-5318-99c6-19aaeb739dde
+
+	measure 'Avg Faithfulness' = AVERAGE ( fact_rag_evals[Faithfulness] )
+		formatString: 0.000
+		displayFolder: Governance
+		lineageTag: 6909d3e9-8ffe-584d-9585-9f86714b4fd0
+
+	measure 'Avg Citation Precision' = AVERAGE ( fact_rag_evals[Citation Precision] )
+		formatString: 0.000
+		displayFolder: Governance
+		lineageTag: 84d8c5d6-5f31-59b2-95f0-0ce7ea2908ec
+
+	measure 'Avg Citation Recall' = AVERAGE ( fact_rag_evals[Citation Recall] )
+		formatString: 0.000
+		displayFolder: Governance
+		lineageTag: 6f40e9c1-2d2c-5265-a12c-79e5b7c80b78
+
+	measure 'Avg Numerical Grounding' = AVERAGE ( fact_rag_evals[Numeric Accuracy] )
+		formatString: 0.000
+		displayFolder: Governance
+		lineageTag: 6c0e8434-ca67-5d22-ae67-795ff2be1de0
+
+	measure 'Avg Answer Relevance' = AVERAGE ( fact_rag_evals[Answer Relevance] )
+		formatString: 0.000
+		displayFolder: Governance
+		lineageTag: a9a9cf8a-5805-5de4-b818-4b3c23d27c54
+
+	measure 'Audit Events' = COUNTROWS ( fact_audit_ledger )
+		formatString: #,##0
+		displayFolder: Governance
+		lineageTag: 8867291d-28ec-50d5-99ad-b211e7e1584d
+
+	measure 'Hash Chain' = IF ( COUNTROWS ( fact_audit_ledger ) > 0 && MIN ( fact_audit_ledger[Chain OK] ) = 1, "Valid", "Broken" )
+		displayFolder: Governance
+		lineageTag: 12cd139e-568e-5daa-9b46-7be66bfcf012
+
+	column Value
+		dataType: string
+		isHidden
+		lineageTag: 72ad9947-4b31-55a4-9d33-d7d73a8e1d6f
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Value]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition _Measures = calculated
+		mode: import
+		source = ROW ( "Value", BLANK () )

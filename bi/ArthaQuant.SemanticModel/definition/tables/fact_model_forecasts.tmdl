@@ -1,0 +1,139 @@
+/// Latest 5-day forecasts and walk-forward validation, ticker x model
+table fact_model_forecasts
+	lineageTag: 6ed2a904-5f8c-5c1e-9762-7ab8bb2a90e2
+
+	column 'Forecast Date'
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: 834fb190-fd13-5990-afca-7b8de44d1e15
+		summarizeBy: none
+		sourceColumn: date
+
+		annotation SummarizationSetBy = Automatic
+		annotation UnderlyingDateTimeDataType = Date
+
+
+	column Ticker
+		dataType: string
+		lineageTag: 83eb9a0f-137a-5ff1-9c8d-d06f0205aca0
+		summarizeBy: none
+		sourceColumn: ticker
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Horizon Days'
+		dataType: int64
+		formatString: 0
+		lineageTag: 08ee9273-35ec-56c7-8db8-f33c485cefb7
+		summarizeBy: none
+		sourceColumn: horizon_days
+
+		annotation SummarizationSetBy = Automatic
+
+	column Model
+		dataType: string
+		lineageTag: fa573907-957b-5c7c-85ca-a4b2ed6787b6
+		summarizeBy: none
+		sourceColumn: model
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Predicted 5D Return'
+		dataType: double
+		formatString: 0.00%
+		lineageTag: b32c40f0-d7ad-5df9-8de2-de1dcb6f0aac
+		summarizeBy: none
+		sourceColumn: pred_return
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Predicted RV'
+		dataType: double
+		formatString: 0.00%
+		lineageTag: 5b4d79f9-093e-558f-abdc-06d65be63a21
+		summarizeBy: none
+		sourceColumn: pred_rv
+
+		annotation SummarizationSetBy = Automatic
+
+	column '5-Day RMSE'
+		dataType: double
+		formatString: 0.0000
+		lineageTag: c918b436-6172-5acb-91f8-516e3495e6c9
+		summarizeBy: none
+		sourceColumn: val_return_rmse
+
+		annotation SummarizationSetBy = Automatic
+
+	column '5-Day MAE'
+		dataType: double
+		formatString: 0.0000
+		lineageTag: e020dbc0-f791-5621-ad82-1e141c6e683e
+		summarizeBy: none
+		sourceColumn: val_return_mae
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Directional Accuracy'
+		dataType: double
+		formatString: 0.00%
+		lineageTag: a743eef4-d0ef-5ec9-9027-5d5e607c927b
+		summarizeBy: none
+		sourceColumn: val_return_dir_acc
+
+		annotation SummarizationSetBy = Automatic
+
+	column IC
+		dataType: double
+		formatString: 0.000
+		lineageTag: ce456bf4-a435-5206-811d-2b6f83e8545e
+		summarizeBy: none
+		sourceColumn: val_return_ic
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'RV RMSE'
+		dataType: double
+		formatString: 0.0000
+		lineageTag: 76378d82-5f11-5982-b976-c6f1402b93c0
+		summarizeBy: none
+		sourceColumn: val_rv_rmse
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'RV MAE'
+		dataType: double
+		formatString: 0.0000
+		lineageTag: ccd74a70-8cb3-544e-a51e-2173a1ba0a95
+		summarizeBy: none
+		sourceColumn: val_rv_mae
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'RV Directional Accuracy'
+		dataType: double
+		formatString: 0.00%
+		lineageTag: b0e8be5a-c0d3-5f9f-992f-df9352aa3981
+		summarizeBy: none
+		sourceColumn: val_rv_dir_acc
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'RV IC'
+		dataType: double
+		formatString: 0.000
+		lineageTag: 35e8eb2d-fdfa-5aee-b3d1-a2b14323de90
+		summarizeBy: none
+		sourceColumn: val_rv_ic
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fact_model_forecasts = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document ( File.Contents ( DataFolder & "\fact_model_forecasts.csv" ), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv] ),
+				    Headers = Table.PromoteHeaders ( Source, [PromoteAllScalars = true] ),
+				    Typed = Table.TransformColumnTypes ( Headers, {{"date", type date}, {"ticker", type text}, {"horizon_days", Int64.Type}, {"model", type text}, {"pred_return", type number}, {"pred_rv", type number}, {"val_return_rmse", type number}, {"val_return_mae", type number}, {"val_return_dir_acc", type number}, {"val_return_ic", type number}, {"val_rv_rmse", type number}, {"val_rv_mae", type number}, {"val_rv_dir_acc", type number}, {"val_rv_ic", type number}}, "en-US" )
+				in
+				    Typed

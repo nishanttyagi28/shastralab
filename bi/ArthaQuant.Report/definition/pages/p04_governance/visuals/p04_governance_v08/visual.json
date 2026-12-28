@@ -1,0 +1,202 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "name": "p04_governance_v08",
+  "position": {
+    "x": 794,
+    "y": 228,
+    "z": 8000,
+    "width": 1106,
+    "height": 500,
+    "tabOrder": 8000
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_rag_evals"
+                    }
+                  },
+                  "Property": "Config"
+                }
+              },
+              "queryRef": "fact_rag_evals.Config",
+              "nativeQueryRef": "Config"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_rag_evals"
+                    }
+                  },
+                  "Property": "Eval Case"
+                }
+              },
+              "queryRef": "fact_rag_evals.Eval Case",
+              "nativeQueryRef": "Eval Case"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_rag_evals"
+                    }
+                  },
+                  "Property": "Faithfulness"
+                }
+              },
+              "queryRef": "fact_rag_evals.Faithfulness",
+              "nativeQueryRef": "Faithfulness"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_rag_evals"
+                    }
+                  },
+                  "Property": "Citation Precision"
+                }
+              },
+              "queryRef": "fact_rag_evals.Citation Precision",
+              "nativeQueryRef": "Citation Precision"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_rag_evals"
+                    }
+                  },
+                  "Property": "Citation Recall"
+                }
+              },
+              "queryRef": "fact_rag_evals.Citation Recall",
+              "nativeQueryRef": "Citation Recall"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_rag_evals"
+                    }
+                  },
+                  "Property": "Numeric Accuracy"
+                }
+              },
+              "queryRef": "fact_rag_evals.Numeric Accuracy",
+              "nativeQueryRef": "Numeric Accuracy"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_rag_evals"
+                    }
+                  },
+                  "Property": "Answer Relevance"
+                }
+              },
+              "queryRef": "fact_rag_evals.Answer Relevance",
+              "nativeQueryRef": "Answer Relevance"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Column": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "fact_rag_evals"
+                  }
+                },
+                "Property": "Eval Case"
+              }
+            },
+            "direction": "Ascending"
+          }
+        ],
+        "isDefaultSort": true
+      }
+    },
+    "drillFilterOtherVisuals": true,
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Scores by eval case'"
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "12D"
+                }
+              }
+            },
+            "fontFamily": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Segoe UI Semibold'"
+                }
+              }
+            },
+            "fontColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#111827'"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "objects": {
+      "total": [
+        {
+          "properties": {
+            "totals": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

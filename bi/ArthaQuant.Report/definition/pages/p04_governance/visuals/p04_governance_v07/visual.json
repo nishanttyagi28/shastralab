@@ -1,0 +1,179 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "name": "p04_governance_v07",
+  "position": {
+    "x": 20,
+    "y": 228,
+    "z": 7000,
+    "width": 760,
+    "height": 832,
+    "tabOrder": 7000
+  },
+  "visual": {
+    "visualType": "clusteredColumnChart",
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_rag_evals"
+                    }
+                  },
+                  "Property": "Config"
+                }
+              },
+              "queryRef": "fact_rag_evals.Config",
+              "nativeQueryRef": "Config"
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Avg Faithfulness"
+                }
+              },
+              "queryRef": "_Measures.Avg Faithfulness",
+              "nativeQueryRef": "Avg Faithfulness",
+              "displayName": "Faithfulness"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Avg Citation Precision"
+                }
+              },
+              "queryRef": "_Measures.Avg Citation Precision",
+              "nativeQueryRef": "Avg Citation Precision",
+              "displayName": "Citation Precision"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Avg Citation Recall"
+                }
+              },
+              "queryRef": "_Measures.Avg Citation Recall",
+              "nativeQueryRef": "Avg Citation Recall",
+              "displayName": "Citation Recall"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Avg Numerical Grounding"
+                }
+              },
+              "queryRef": "_Measures.Avg Numerical Grounding",
+              "nativeQueryRef": "Avg Numerical Grounding",
+              "displayName": "Numeric Accuracy"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Avg Answer Relevance"
+                }
+              },
+              "queryRef": "_Measures.Avg Answer Relevance",
+              "nativeQueryRef": "Avg Answer Relevance",
+              "displayName": "Answer Relevance"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true,
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Scores by retrieval config'"
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "12D"
+                }
+              }
+            },
+            "fontFamily": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Segoe UI Semibold'"
+                }
+              }
+            },
+            "fontColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#111827'"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "objects": {
+      "legend": [
+        {
+          "properties": {
+            "position": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Top'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

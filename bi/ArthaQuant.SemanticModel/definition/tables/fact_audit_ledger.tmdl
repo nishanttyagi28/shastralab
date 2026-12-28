@@ -1,0 +1,113 @@
+/// KarmaSakshi SHA-256 hash-chained audit events
+table fact_audit_ledger
+	lineageTag: db14b569-73f7-5ab1-99df-d312247c8f20
+
+	column Date
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: b90fde7d-72c1-57e9-b117-0c36ce3e6bb5
+		summarizeBy: none
+		sourceColumn: date
+
+		annotation SummarizationSetBy = Automatic
+		annotation UnderlyingDateTimeDataType = Date
+
+
+	column Seq
+		dataType: int64
+		formatString: 0
+		lineageTag: 3e5304b9-d6bd-5f68-9d66-d08da7b62b86
+		summarizeBy: none
+		sourceColumn: seq
+
+		annotation SummarizationSetBy = Automatic
+
+	column Timestamp
+		dataType: string
+		lineageTag: 2453689f-ea8a-5235-b1eb-e79b5b17e5ff
+		summarizeBy: none
+		sourceColumn: timestamp
+
+		annotation SummarizationSetBy = Automatic
+
+	column Actor
+		dataType: string
+		lineageTag: c5a9497f-ccaa-557f-b13a-641a3f639f12
+		summarizeBy: none
+		sourceColumn: actor
+
+		annotation SummarizationSetBy = Automatic
+
+	column Action
+		dataType: string
+		lineageTag: cf175df0-258e-5f46-ad03-dc15c5305361
+		summarizeBy: none
+		sourceColumn: action
+
+		annotation SummarizationSetBy = Automatic
+
+	column Payload
+		dataType: string
+		lineageTag: a509df7b-e27c-5ff1-ac90-70783e3af1e8
+		summarizeBy: none
+		sourceColumn: payload
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Previous Hash'
+		dataType: string
+		lineageTag: 51c7f3c5-a381-562b-9826-9f3ba679b01f
+		summarizeBy: none
+		sourceColumn: prev_hash
+
+		annotation SummarizationSetBy = Automatic
+
+	column Hash
+		dataType: string
+		lineageTag: 17a038ae-3798-5fb5-9621-e9814637ce5b
+		summarizeBy: none
+		sourceColumn: hash
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Chain OK' = 
+			VAR expected =
+			    IF (
+			        fact_audit_ledger[Seq] = 1,
+			        REPT ( "0", 64 ),
+			        CALCULATE (
+			            MAX ( fact_audit_ledger[Hash] ),
+			            FILTER ( ALL ( fact_audit_ledger ), fact_audit_ledger[Seq] = EARLIER ( fact_audit_ledger[Seq] ) - 1 )
+			        )
+			    )
+			RETURN IF ( fact_audit_ledger[Previous Hash] = expected, 1, 0 )
+		dataType: int64
+		formatString: 0
+		lineageTag: 6c55deca-dc44-5038-89a1-fa582613ac33
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Hash (short)' = LEFT ( fact_audit_ledger[Hash], 16 )
+		dataType: string
+		lineageTag: 69be3bd9-c107-5be1-b9ae-28517815ca29
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Previous Hash (short)' = LEFT ( fact_audit_ledger[Previous Hash], 16 )
+		dataType: string
+		lineageTag: a5735f3b-7096-55fb-b721-fcd79f937e70
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fact_audit_ledger = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document ( File.Contents ( DataFolder & "\fact_audit_ledger.csv" ), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv] ),
+				    Headers = Table.PromoteHeaders ( Source, [PromoteAllScalars = true] ),
+				    Typed = Table.TransformColumnTypes ( Headers, {{"date", type date}, {"seq", Int64.Type}, {"timestamp", type text}, {"actor", type text}, {"action", type text}, {"payload", type text}, {"prev_hash", type text}, {"hash", type text}}, "en-US" )
+				in
+				    Typed
