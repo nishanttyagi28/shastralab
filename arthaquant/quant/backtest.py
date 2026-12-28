@@ -1,7 +1,9 @@
 """Walk-forward backtester: signals from data up to t earn the return from t to t+1.
 
 Row t of every output series is the decision made with prices[:t+1]; the P&L of that row is
-realised over (t, t+1]. Transaction costs and slippage are charged on turnover.
+realised over (t, t+1]. Execution costs (commission, slippage, half-spread and optional
+volume-driven market impact) are charged on turnover; `CostModel.max_turnover` caps the
+position change per bar before costs and P&L are computed.
 """
 
 from __future__ import annotations
@@ -18,6 +20,7 @@ from arthaquant.schemas import BacktestMetrics
 
 PERIODS_PER_YEAR = 252
 SLIPPAGE_BPS = 5.0
+VOLUME_ADV_WINDOW = 20
 
 SignalFn = Callable[[pd.Series], float]
 
@@ -28,6 +31,61 @@ class BacktestResult:
     net_returns: pd.Series
     equity: pd.Series
     metrics: BacktestMetrics
+
+
+@dataclass(frozen=True)
+class CostModel:
+    cost_bps: float = TRANSACTION_COST_BPS
+    slippage_bps: float = SLIPPAGE_BPS
+    bid_ask_bps: float = 0.0
+    volume_impact_bps: float = 0.0
+    max_turnover: float | None = None
+
+
+def _cap_turnover(positions: pd.Series, max_turnover: float | None) -> pd.Series:
+    if max_turnover is None:
+        return positions
+    if max_turnover < 0.0:
+        raise ValueError("max_turnover must be non-negative")
+    out = np.empty(len(positions), dtype=float)
+    prev = 0.0
+    for i, target in enumerate(positions.to_numpy(dtype=float)):
+        step = float(np.clip(target - prev, -max_turnover, max_turnover))
+        prev += step
+        out[i] = prev
+    return pd.Series(out, index=positions.index, name=positions.name)
+
+
+def _volume_impact_bps(
+    turnover: pd.Series,
+    volumes: pd.Series,
+    index: pd.Index,
+    impact_bps: float,
+) -> pd.Series:
+    """Square-root market impact from order size relative to trailing ADV, capped at 100% ADV."""
+    adv = (
+        volumes.reindex(index)
+        .astype(float)
+        .rolling(VOLUME_ADV_WINDOW, min_periods=1)
+        .mean()
+    )
+    adv = adv.where(adv > 0.0)
+    participation = (turnover / adv).clip(lower=0.0, upper=1.0).fillna(0.0)
+    return impact_bps * np.sqrt(participation)
+
+
+def _trade_costs(
+    turnover: pd.Series,
+    rate: float,
+    volumes: pd.Series | None,
+    index: pd.Index,
+    volume_impact_bps: float,
+) -> pd.Series:
+    costs = turnover * rate
+    if volume_impact_bps > 0.0 and volumes is not None:
+        impact = _volume_impact_bps(turnover, volumes, index, volume_impact_bps)
+        costs = costs + turnover * impact / 1e4
+    return costs
 
 
 def momentum_signal(prices: pd.Series, lookback: int = 20) -> float:
@@ -51,13 +109,18 @@ def backtest_positions(
     cost_bps: float = TRANSACTION_COST_BPS,
     slippage_bps: float = SLIPPAGE_BPS,
     periods_per_year: int = PERIODS_PER_YEAR,
+    volumes: pd.Series | None = None,
+    cost_model: CostModel | None = None,
 ) -> BacktestResult:
     """Apply positions[t] (decided with data <= t) to prices[t+1]/prices[t] - 1, net of costs."""
+    model = cost_model or CostModel(cost_bps=cost_bps, slippage_bps=slippage_bps)
     pos = positions.reindex(prices.index).fillna(0.0).astype(float)
-    rate = (cost_bps + slippage_bps) / 1e4
+    pos = _cap_turnover(pos, model.max_turnover)
     asset = prices.astype(float).pct_change().shift(-1)
     turnover = pos.diff().abs().fillna(pos.abs())
-    net = (pos * asset - turnover * rate).iloc[:-1]
+    rate = (model.cost_bps + model.slippage_bps + model.bid_ask_bps) / 1e4
+    costs = _trade_costs(turnover, rate, volumes, prices.index, model.volume_impact_bps)
+    net = (pos * asset - costs).iloc[:-1]
     pos, turnover = pos.iloc[:-1], turnover.iloc[:-1]
     equity = (1.0 + net).cumprod()
     n = len(net)
@@ -91,7 +154,17 @@ def run_backtest(
     cost_bps: float = TRANSACTION_COST_BPS,
     slippage_bps: float = SLIPPAGE_BPS,
     periods_per_year: int = PERIODS_PER_YEAR,
+    volumes: pd.Series | None = None,
+    cost_model: CostModel | None = None,
 ) -> BacktestResult:
     """Strict walk-forward: the prefix-only signal is re-evaluated at every date."""
     positions = walk_forward_positions(prices, signal, warmup)
-    return backtest_positions(prices, positions, cost_bps, slippage_bps, periods_per_year)
+    return backtest_positions(
+        prices,
+        positions,
+        cost_bps,
+        slippage_bps,
+        periods_per_year,
+        volumes,
+        cost_model,
+    )

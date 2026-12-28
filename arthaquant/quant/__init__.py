@@ -1,11 +1,29 @@
-"""Quant module: HMM regimes, GARCH volatility, statistics, walk-forward backtest."""
+"""Quant module: HMM regimes, GARCH volatility, statistics, backtesting and portfolios."""
 
 from arthaquant.quant.backtest import (
     BacktestResult,
+    CostModel,
     backtest_positions,
     momentum_signal,
     run_backtest,
     walk_forward_positions,
+)
+from arthaquant.quant.cpcv import (
+    CPCVResult,
+    StrategyComparison,
+    benjamini_hochberg,
+    compare_strategies,
+    cpcv_evaluate,
+    cpcv_splits,
+    holm_bonferroni,
+)
+from arthaquant.quant.portfolio import (
+    PortfolioBacktestResult,
+    backtest_portfolio,
+    equal_weight,
+    hrp_weights,
+    risk_parity_weights,
+    turnover_penalized_weights,
 )
 from arthaquant.quant.regimes import (
     REGIME_NAMES,
@@ -38,28 +56,42 @@ from arthaquant.quant.volatility import (
 __all__ = [
     "ADFResult",
     "BacktestResult",
+    "CPCVResult",
     "CointegrationResult",
+    "CostModel",
+    "PortfolioBacktestResult",
     "REGIME_NAMES",
+    "StrategyComparison",
     "adf_test",
+    "backtest_portfolio",
     "backtest_positions",
+    "benjamini_hochberg",
     "cointegration_test",
+    "compare_strategies",
     "cornish_fisher_cvar",
     "cornish_fisher_var",
+    "cpcv_evaluate",
+    "cpcv_splits",
     "deflated_sharpe_ratio",
     "detect_regimes",
     "detect_regimes_panel",
+    "equal_weight",
     "garch_volatility",
     "garch_volatility_panel",
     "half_life",
     "historical_cvar",
     "historical_var",
+    "holm_bonferroni",
+    "hrp_weights",
     "max_drawdown",
     "momentum_signal",
     "newey_west_tstat",
     "realized_volatility",
+    "risk_parity_weights",
     "run_backtest",
     "sharpe_ratio",
     "sortino_ratio",
     "stationary_bootstrap_sharpe_ci",
+    "turnover_penalized_weights",
     "walk_forward_positions",
 ]

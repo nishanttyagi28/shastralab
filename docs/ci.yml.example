@@ -16,3 +16,4 @@ jobs:
       - run: ruff check .
       - run: mypy arthaquant
       - run: pytest -q
+      - run: python scripts/eval_gate.py --min-faithfulness 0.85 --min-grounding 0.90 --min-citation-precision 0.55

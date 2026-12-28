@@ -15,3 +15,5 @@ data/filings/
 # keep tracked: data/raw/prices.parquet, data/bi_marts/*.csv
 
 docs/demo/
+
+.opencode/
