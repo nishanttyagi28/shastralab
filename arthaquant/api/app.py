@@ -11,9 +11,10 @@ import duckdb
 import numpy as np
 import pandas as pd
 from fastapi import Depends, FastAPI, HTTPException, Query, Request
+from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
-from arthaquant.config import DATA_DIR
+from arthaquant.config import ALL_TICKERS, DATA_DIR
 from arthaquant.config import asset_class as ticker_asset_class
 from arthaquant.evals.suite import AgentConfig, generate_answer
 from arthaquant.governance import experiments
@@ -86,12 +87,16 @@ def _records(df: pd.DataFrame) -> list[dict[str, Any]]:
 
 class HealthResponse(BaseModel):
     status: str
+    version: str
     warehouse_ready: bool
     ledger_ready: bool
     counts: dict[str, int]
     kronos_available: bool
     ledger_chain_ok: bool
     warehouse_updated_at: datetime | None
+    last_pipeline_run: str | None
+    asset_count: int
+    eval_summary: dict[str, float] | None
 
 
 class RegimeSummary(BaseModel):
@@ -225,13 +230,22 @@ def _filter_asset_class(df: pd.DataFrame, asset_class: AssetClass | None) -> pd.
 
 
 def create_app(data_dir: Path | str | None = None) -> FastAPI:
-    app = FastAPI(title="ArthaQuant API", version="0.2.0")
+    app = FastAPI(title="ArthaQuant API", version="0.3.0")
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=["*"],
+        allow_methods=["GET", "POST", "OPTIONS"],
+        allow_headers=["*"],
+    )
     app.state.store = Store(data_dir if data_dir is not None else DATA_DIR)
 
     @app.get("/health", response_model=HealthResponse)
     def health(store: StoreDep) -> HealthResponse:
         warehouse_ready = store.warehouse.exists()
         counts: dict[str, int] = {}
+        last_pipeline_run: str | None = None
+        asset_count = len(ALL_TICKERS)
+        eval_summary: dict[str, float] | None = None
         if warehouse_ready:
             tables = {
                 "backtest_daily": "backtest_daily",
@@ -243,10 +257,35 @@ def create_app(data_dir: Path | str | None = None) -> FastAPI:
             for key, table in tables.items():
                 row = store.query(f"SELECT COUNT(*) AS n FROM {table}").iloc[0]
                 counts[key] = int(row["n"])
+            assets = store.query("SELECT COUNT(DISTINCT ticker) AS n FROM backtest_daily").iloc[0]
+            asset_count = int(assets["n"])
+            ts = store.query("SELECT MAX(timestamp) AS ts FROM audit_events").iloc[0]["ts"]
+            if ts is not None and not pd.isna(ts):
+                last_pipeline_run = pd.Timestamp(ts).isoformat()
+            if counts["agent_eval_cases"]:
+                row = store.query(
+                    "SELECT AVG(faithfulness) AS faithfulness, "
+                    "AVG(citation_precision) AS citation_precision, "
+                    "AVG(numerical_grounding_accuracy) AS numerical_grounding_accuracy "
+                    "FROM agent_eval_cases"
+                ).iloc[0]
+                eval_summary = {
+                    key: float(row[key])
+                    for key in (
+                        "faithfulness",
+                        "citation_precision",
+                        "numerical_grounding_accuracy",
+                    )
+                }
         ledger_ready = store.ledger_path.exists()
         ledger_chain_ok = False
         if ledger_ready:
-            ledger_chain_ok = AuditLedger(store.ledger_path).verify_chain()
+            ledger = AuditLedger(store.ledger_path)
+            ledger_chain_ok = ledger.verify_chain()
+            if last_pipeline_run is None:
+                events = ledger.events()
+                if events:
+                    last_pipeline_run = max(e.timestamp for e in events).isoformat()
         updated_at = (
             datetime.fromtimestamp(store.warehouse.stat().st_mtime, UTC)
             if warehouse_ready
@@ -254,12 +293,16 @@ def create_app(data_dir: Path | str | None = None) -> FastAPI:
         )
         return HealthResponse(
             status="ok",
+            version=app.version,
             warehouse_ready=warehouse_ready,
             ledger_ready=ledger_ready,
             counts=counts,
             kronos_available=bool(kronos_available()),
             ledger_chain_ok=ledger_chain_ok,
             warehouse_updated_at=updated_at,
+            last_pipeline_run=last_pipeline_run,
+            asset_count=asset_count,
+            eval_summary=eval_summary,
         )
 
     @app.get("/api/v1/universe", response_model=list[UniverseRow])

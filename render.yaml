@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: arthaquant-api
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    envVars:
+      - key: HF_HUB_OFFLINE
+        value: "1"
+      - key: ARTHA_RAG_BACKEND
+        value: cited

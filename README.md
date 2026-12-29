@@ -1,5 +1,10 @@
 # ArthaQuant
 
+![Python](https://img.shields.io/badge/Python-3.12%2B-3776AB?logo=python&logoColor=white)
+![PyPI](https://img.shields.io/badge/PyPI-nishanttyagi--agenteval-blue)
+![License](https://img.shields.io/badge/License-MIT-green)
+![RAG](https://img.shields.io/badge/RAG-Cited-0EA5E9)
+
 Quant equity, macro, crypto and earnings research OS: walk-forward market statistics, HMM
 regimes, GARCH volatility, PyTorch PatchTST forecasts, a filing-text transformer, citation-
 grounded hybrid RAG with numerical verification, an AgentEval harness, a hash-chained audit
@@ -96,6 +101,15 @@ Refresh from the container:
 docker compose run --rm api python -m arthaquant.refresh --once --job daily
 ```
 
+## Live deployment
+
+- **API (Render):** deploy `render.yaml` as a Blueprint (free Docker web service, health check `/health`).
+- **UI (Streamlit Community Cloud):** point at `ui/streamlit_app.py` with `ui/requirements.txt` and
+  `.streamlit/config.toml`; set the `API_URL` secret to the Render URL.
+- **Portfolio hub:** `nishant-tyagi-six.vercel.app` polls `GET /health` cross-origin. CORS is open
+  for GET/POST/OPTIONS, and `/health` reports `version`, `last_pipeline_run`, `asset_count` and
+  `eval_summary` alongside readiness flags and table counts.
+
 ## Warehouse and marts
 
 `data/arthaquant.duckdb` contains the legacy tables (`quant_metrics`, `backtest_daily`,
@@ -119,7 +133,7 @@ pages.
 
 | Method | Path | Notes |
 |---|---|---|
-| GET | `/health` | warehouse/ledger readiness, Kronos availability, chain status, warehouse mtime |
+| GET | `/health` | readiness, version, last pipeline run, asset count, eval summary, Kronos, chain status |
 | GET | `/api/v1/universe` | `asset_class?` -> tickers with exchange/currency |
 | GET | `/api/v1/quant/backtest` | `ticker=PORTFOLIO`, optional `asset_class` |
 | GET | `/api/v1/quant/cpcv` | CPCV/PBO/DSR and adjusted p-values |
