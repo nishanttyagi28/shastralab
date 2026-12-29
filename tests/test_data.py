@@ -1,6 +1,6 @@
 import pandas as pd
 
-from arthaquant.config import TICKERS
+from arthaquant.config import ALL_TICKERS, TICKERS
 from arthaquant.data.filings import load_filings
 from arthaquant.data.market import COLUMNS, load_prices, synthetic_prices
 
@@ -8,7 +8,9 @@ from arthaquant.data.market import COLUMNS, load_prices, synthetic_prices
 def test_load_prices_cache():
     df = load_prices()
     assert list(df.columns) == COLUMNS
-    assert set(df["ticker"].unique()) == set(TICKERS)
+    tickers = set(df["ticker"].unique())
+    assert set(TICKERS).issubset(tickers)
+    assert tickers.issubset(set(ALL_TICKERS))
     assert df["close"].notna().all()
     assert df["adj_close"].notna().all()
     for ticker, group in df.groupby("ticker"):

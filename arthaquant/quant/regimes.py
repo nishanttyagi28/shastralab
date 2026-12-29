@@ -7,7 +7,10 @@ import pandas as pd
 from hmmlearn.hmm import GaussianHMM
 from scipy.special import logsumexp
 
+from arthaquant import config
 from arthaquant.config import SEED
+
+PERIODS_PER_YEAR = 252
 
 REGIME_NAMES: dict[int, tuple[str, ...]] = {
     2: ("Stress", "Bull"),
@@ -64,9 +67,10 @@ def filtered_probs(model: GaussianHMM, order: np.ndarray, x: np.ndarray) -> np.n
 def detect_regimes(
     returns: pd.Series,
     n_states: int = 3,
-    min_train: int = 252,
+    min_train: int | None = None,
     refit_every: int = 21,
     seed: int = SEED,
+    periods_per_year: int = PERIODS_PER_YEAR,
 ) -> pd.DataFrame:
     """Walk-forward HMM regimes: the regime at t uses returns up to and including t only.
 
@@ -75,6 +79,8 @@ def detect_regimes(
     """
     if n_states not in REGIME_NAMES:
         raise ValueError(f"n_states must be one of {sorted(REGIME_NAMES)}")
+    if min_train is None:
+        min_train = periods_per_year
     r = np.asarray(returns, dtype=float)
     n = len(r)
     if n <= min_train + 1:
@@ -104,7 +110,7 @@ def detect_regimes(
 def detect_regimes_panel(
     prices: pd.DataFrame,
     n_states: int = 3,
-    min_train: int = 252,
+    min_train: int | None = None,
     refit_every: int = 21,
 ) -> pd.DataFrame:
     """Long-format prices (date, ticker, adj_close) -> per-date regime labels per ticker."""
@@ -112,7 +118,10 @@ def detect_regimes_panel(
     for ticker, g in prices.groupby("ticker", sort=True):
         g = g.sort_values("date")
         close = pd.Series(g["adj_close"].to_numpy(dtype=float), index=pd.to_datetime(g["date"]))
-        regimes = detect_regimes(close.pct_change().iloc[1:], n_states, min_train, refit_every)
+        periods = config.periods_per_year(str(ticker))
+        regimes = detect_regimes(
+            close.pct_change().iloc[1:], n_states, min_train, refit_every, periods_per_year=periods
+        )
         regimes.insert(1, "ticker", ticker)
         frames.append(regimes)
     return pd.concat(frames, ignore_index=True)

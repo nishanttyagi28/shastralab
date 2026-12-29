@@ -6,6 +6,8 @@ import numpy as np
 import pandas as pd
 from arch import arch_model
 
+from arthaquant import config
+
 PERIODS_PER_YEAR = 252
 
 
@@ -96,7 +98,10 @@ def garch_volatility_panel(
     for ticker, g in prices.groupby("ticker", sort=True):
         g = g.sort_values("date")
         close = pd.Series(g["adj_close"].to_numpy(dtype=float), index=pd.to_datetime(g["date"]))
-        series = garch_volatility(close.pct_change().iloc[1:], horizon, min_obs, refit_every)
+        periods = config.periods_per_year(str(ticker))
+        series = garch_volatility(
+            close.pct_change().iloc[1:], horizon, min_obs, refit_every, periods
+        )
         frames.append(
             pd.DataFrame(
                 {

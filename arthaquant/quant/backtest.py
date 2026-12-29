@@ -15,6 +15,7 @@ import numpy as np
 import pandas as pd
 
 from arthaquant.config import TRANSACTION_COST_BPS
+from arthaquant.data.market import dollar_volume
 from arthaquant.quant import stats
 from arthaquant.schemas import BacktestMetrics
 
@@ -111,9 +112,21 @@ def backtest_positions(
     periods_per_year: int = PERIODS_PER_YEAR,
     volumes: pd.Series | None = None,
     cost_model: CostModel | None = None,
+    ticker: str | None = None,
 ) -> BacktestResult:
     """Apply positions[t] (decided with data <= t) to prices[t+1]/prices[t] - 1, net of costs."""
     model = cost_model or CostModel(cost_bps=cost_bps, slippage_bps=slippage_bps)
+    if volumes is not None and ticker is not None:
+        volumes = dollar_volume(
+            pd.DataFrame(
+                {
+                    "ticker": ticker,
+                    "volume": volumes.reindex(prices.index).to_numpy(dtype=float),
+                    "close": prices.to_numpy(dtype=float),
+                },
+                index=prices.index,
+            )
+        )
     pos = positions.reindex(prices.index).fillna(0.0).astype(float)
     pos = _cap_turnover(pos, model.max_turnover)
     asset = prices.astype(float).pct_change().shift(-1)
@@ -156,6 +169,7 @@ def run_backtest(
     periods_per_year: int = PERIODS_PER_YEAR,
     volumes: pd.Series | None = None,
     cost_model: CostModel | None = None,
+    ticker: str | None = None,
 ) -> BacktestResult:
     """Strict walk-forward: the prefix-only signal is re-evaluated at every date."""
     positions = walk_forward_positions(prices, signal, warmup)
@@ -167,4 +181,5 @@ def run_backtest(
         periods_per_year,
         volumes,
         cost_model,
+        ticker,
     )
