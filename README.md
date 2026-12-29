@@ -14,6 +14,10 @@ star-schema marts.
 Everything runs offline on cached price data and the curated filing corpus. No LLM or
 external model server is required. Kronos is an optional offline benchmark.
 
+## Demo Video (v3)
+
+78-second 1080p walkthrough of live FastAPI `/docs` + `/health`, all four Streamlit tabs (Forecasts, Portfolio & CPCV, Research agent with citations and tool trace, Governance), and the live `eval_gate.py` (`1.00`) + `pytest` (`145 passed`) run: [Watch / download `docs/demo/arthaquant_v3_demo.mp4`](docs/demo/arthaquant_v3_demo.mp4).
+
 ## Architecture
 
 - `arthaquant/data/market.py` fetches cached equity and crypto prices (`TICKERS` +
