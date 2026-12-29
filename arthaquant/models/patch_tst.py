@@ -206,7 +206,8 @@ def train_model(
         for start in range(0, n, batch_size):
             batch = order[start : start + batch_size]
             opt.zero_grad()
-            loss = loss_fn(model(xt[batch]), yt[batch])
+            idx = torch.as_tensor(batch, dtype=torch.long)
+            loss = loss_fn(model(xt[idx]), yt[idx])
             loss.backward()
             opt.step()
             total += float(loss.detach()) * len(batch)
