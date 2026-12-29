@@ -1,8 +1,11 @@
 ticker,company_name,sector,currency,exchange,asset_class
 AAPL,Apple Inc.,Information Technology,USD,NASDAQ,equity
+BTC-USD,Bitcoin,Digital Assets,USD,CRYPTO,crypto
+ETH-USD,Ethereum,Digital Assets,USD,CRYPTO,crypto
 HDFCBANK.NS,HDFC Bank Ltd,Financials,INR,NSE,equity
 INFY.NS,Infosys Ltd,Information Technology,INR,NSE,equity
 MSFT,Microsoft Corp.,Information Technology,USD,NASDAQ,equity
-PORTFOLIO,Equal-weight momentum portfolio,Portfolio,MIXED,INTERNAL,portfolio
+PORTFOLIO,Equal-weight momentum portfolio,Portfolio,MIXED,INTERNAL,equity
 RELIANCE.NS,Reliance Industries Ltd,Energy,INR,NSE,equity
+SOL-USD,Solana,Digital Assets,USD,CRYPTO,crypto
 TCS.NS,Tata Consultancy Services Ltd,Information Technology,INR,NSE,equity

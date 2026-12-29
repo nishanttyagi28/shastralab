@@ -1,3 +1,4 @@
+# ruff: noqa: E501
 """Generate bi/ArthaQuant.pbip (TMDL semantic model + PBIR 4-page report) from data/bi_marts/*.csv.
 
 Ids are uuid5 so reruns are stable. Open bi/ArthaQuant.pbip in Power BI Desktop.
@@ -38,13 +39,19 @@ TYPES = {
     "month": ("int64", "0", "Int64.Type"), "day": ("int64", "0", "Int64.Type"),
     "iso_week": ("int64", "0", "Int64.Type"), "horizon_days": ("int64", "0", "Int64.Type"),
     "seq": ("int64", "0", "Int64.Type"), "regime": ("int64", "0", "Int64.Type"),
+    "n_paths": ("int64", "0", "Int64.Type"), "n_samples": ("int64", "0", "Int64.Type"),
+    "window": ("int64", "0", "Int64.Type"), "n": ("int64", "0", "Int64.Type"),
     "is_weekend": ("boolean", None, "type logical"), "grounded": ("boolean", None, "type logical"),
+    "alert": ("boolean", None, "type logical"),
 }
 PCT = {"net_return", "sigma_annual", "realized_vol_21d", "pred_return", "pred_rv",
-       "val_return_dir_acc", "val_rv_dir_acc", "probability"}
+       "val_return_dir_acc", "val_rv_dir_acc", "probability", "weight", "q10", "q50", "q90",
+       "coverage_80", "dir_acc", "pbo"}
 SCORE = {"faithfulness", "citation_precision", "citation_recall", "numerical_grounding_accuracy",
-         "answer_relevance", "val_return_ic", "val_rv_ic"}
-RMSE = {"val_return_rmse", "val_return_mae", "val_rv_rmse", "val_rv_mae"}
+         "answer_relevance", "val_return_ic", "val_rv_ic", "sharpe_mean", "sharpe_std", "dsr",
+         "p_value_raw", "p_value_holm", "p_value_bh", "dm_pvalue", "ic", "corr"}
+RMSE = {"val_return_rmse", "val_return_mae", "val_rv_rmse", "val_rv_mae", "rmse", "mae",
+        "pinball", "metric_value"}
 
 TABLES = {
     "dim_ticker": "One row per instrument; PORTFOLIO is the equal-weight momentum portfolio",
@@ -54,12 +61,32 @@ TABLES = {
     "fact_model_forecasts": "Latest 5-day forecasts and walk-forward validation, ticker x model",
     "fact_rag_evals": "AgentEval RAG cases, config x case",
     "fact_audit_ledger": "KarmaSakshi SHA-256 hash-chained audit events",
+    "fact_portfolio_weights": "Long-only HRP, risk parity and turnover-penalized weights",
+    "fact_cpcv_summary": "CPCV Sharpe distribution, PBO, DSR and Holm/BH adjusted p-values",
+    "fact_quantile_forecasts": "Point and 10/50/90% forecasts by ticker and model (incl. Kronos)",
+    "fact_model_benchmark": "Post-cutoff model benchmark: RMSE, MAE, direction, IC, DM p-value",
+    "fact_cross_asset_corr": "Trailing 26-week cross-asset correlations (W-FRI)",
+    "fact_drift": "Feature PSI/KS and prediction drift checks",
+    "fact_experiments": "Insert-only experiment runs joined to audit ledger hashes",
 }
 
-RELS = [(f"fact_{f}", k, d, k) for f, ks in [
-    ("backtest_daily", "td"), ("regimes_vol", "td"), ("model_forecasts", "td"),
-    ("rag_evals", "td"), ("audit_ledger", "d")] for k, d in
-    ([("ticker", "dim_ticker")] if "t" in ks else []) + ([("date", "dim_date")] if "d" in ks else [])]
+_REL_SPECS = [
+    ("fact_backtest_daily", [("ticker", "dim_ticker"), ("date", "dim_date")]),
+    ("fact_regimes_vol", [("ticker", "dim_ticker"), ("date", "dim_date")]),
+    ("fact_model_forecasts", [("ticker", "dim_ticker"), ("date", "dim_date")]),
+    ("fact_rag_evals", [("ticker", "dim_ticker"), ("date", "dim_date")]),
+    ("fact_audit_ledger", [("date", "dim_date")]),
+    ("fact_portfolio_weights", [("ticker", "dim_ticker"), ("date", "dim_date")]),
+    ("fact_quantile_forecasts", [("ticker", "dim_ticker"), ("date", "dim_date")]),
+    ("fact_cross_asset_corr", [
+        ("ticker_a", "dim_ticker"), ("ticker_b", "dim_ticker"), ("date", "dim_date")]),
+    ("fact_drift", [("date", "dim_date")]),
+]
+RELS = [(ft, fc, tt, tc) for ft, spec in _REL_SPECS for fc, tt in spec for tc in [fc]]
+
+
+def active_tables():
+    return [t for t in TABLES if (MARTS / f"{t}.csv").exists()]
 
 # calculated columns: (table, name, dax, type, format)
 CALC_COLS = [
@@ -163,7 +190,7 @@ MEASURES = [
 
 
 
-LABELS = {'date': 'Date', 'year': 'Year', 'quarter': 'Quarter', 'month': 'Month', 'month_name': 'Month Name', 'day': 'Day', 'day_of_week': 'Weekday', 'iso_week': 'ISO Week', 'is_weekend': 'Weekend', 'ticker': 'Ticker', 'company_name': 'Company', 'sector': 'Sector', 'currency': 'Currency', 'exchange': 'Exchange', 'asset_class': 'Asset Class', 'position': 'Position', 'net_return': 'Net Return', 'equity': 'Equity', 'drawdown': 'Drawdown', 'trade_event': 'Trade Event', 'regime': 'Regime Code', 'regime_name': 'Regime', 'probability': 'Probability', 'sigma_annual': 'GARCH Vol', 'realized_vol_21d': 'Realized Vol', 'horizon_days': 'Horizon Days', 'model': 'Model', 'pred_return': 'Predicted 5D Return', 'pred_rv': 'Predicted RV', 'val_return_rmse': '5-Day RMSE', 'val_return_mae': '5-Day MAE', 'val_return_dir_acc': 'Directional Accuracy', 'val_return_ic': 'IC', 'val_rv_rmse': 'RV RMSE', 'val_rv_mae': 'RV MAE', 'val_rv_dir_acc': 'RV Directional Accuracy', 'val_rv_ic': 'RV IC', 'config': 'Config', 'case_id': 'Eval Case', 'grounded': 'Grounded', 'faithfulness': 'Faithfulness', 'citation_precision': 'Citation Precision', 'citation_recall': 'Citation Recall', 'numerical_grounding_accuracy': 'Numeric Accuracy', 'answer_relevance': 'Answer Relevance', 'seq': 'Seq', 'timestamp': 'Timestamp', 'actor': 'Actor', 'action': 'Action', 'payload': 'Payload', 'prev_hash': 'Previous Hash', 'hash': 'Hash', 'chain_ok': 'Chain OK', 'hash_short': 'Hash (short)', 'prev_hash_short': 'Previous Hash (short)'}
+LABELS = {'date': 'Date', 'year': 'Year', 'quarter': 'Quarter', 'month': 'Month', 'month_name': 'Month Name', 'day': 'Day', 'day_of_week': 'Weekday', 'iso_week': 'ISO Week', 'is_weekend': 'Weekend', 'ticker': 'Ticker', 'company_name': 'Company', 'sector': 'Sector', 'currency': 'Currency', 'exchange': 'Exchange', 'asset_class': 'Asset Class', 'position': 'Position', 'net_return': 'Net Return', 'equity': 'Equity', 'drawdown': 'Drawdown', 'trade_event': 'Trade Event', 'regime': 'Regime Code', 'regime_name': 'Regime', 'probability': 'Probability', 'sigma_annual': 'GARCH Vol', 'realized_vol_21d': 'Realized Vol', 'horizon_days': 'Horizon Days', 'model': 'Model', 'pred_return': 'Predicted 5D Return', 'pred_rv': 'Predicted RV', 'val_return_rmse': '5-Day RMSE', 'val_return_mae': '5-Day MAE', 'val_return_dir_acc': 'Directional Accuracy', 'val_return_ic': 'IC', 'val_rv_rmse': 'RV RMSE', 'val_rv_mae': 'RV MAE', 'val_rv_dir_acc': 'RV Directional Accuracy', 'val_rv_ic': 'RV IC', 'config': 'Config', 'case_id': 'Eval Case', 'grounded': 'Grounded', 'faithfulness': 'Faithfulness', 'citation_precision': 'Citation Precision', 'citation_recall': 'Citation Recall', 'numerical_grounding_accuracy': 'Numeric Accuracy', 'answer_relevance': 'Answer Relevance', 'seq': 'Seq', 'timestamp': 'Timestamp', 'actor': 'Actor', 'action': 'Action', 'payload': 'Payload', 'prev_hash': 'Previous Hash', 'hash': 'Hash', 'chain_ok': 'Chain OK', 'hash_short': 'Hash (short)', 'prev_hash_short': 'Previous Hash (short)', 'method': 'Method', 'weight': 'Weight', 'strategy': 'Strategy', 'n_paths': 'OOS Paths', 'sharpe_mean': 'Sharpe Mean', 'sharpe_std': 'Sharpe Std', 'dsr': 'DSR', 'pbo': 'PBO', 'p_value_raw': 'p-value (raw)', 'p_value_holm': 'p-value (Holm)', 'p_value_bh': 'p-value (BH)', 'q10': 'Q10', 'q50': 'Q50', 'q90': 'Q90', 'n_samples': 'Samples', 'n': 'N', 'rmse': 'RMSE', 'mae': 'MAE', 'dir_acc': 'Directional Accuracy', 'ic': 'Rank IC', 'coverage_80': 'Coverage 80%', 'pinball': 'Pinball Loss', 'dm_pvalue': 'DM p-value', 'window_start': 'Window Start', 'window_end': 'Window End', 'ticker_a': 'Ticker A', 'ticker_b': 'Ticker B', 'freq': 'Frequency', 'window': 'Window', 'corr': 'Correlation', 'feature': 'Feature', 'metric': 'Metric', 'value': 'Value', 'threshold': 'Threshold', 'alert': 'Alert', 'run_id': 'Run ID', 'created_at': 'Created At', 'kind': 'Kind', 'feature_version': 'Feature Version', 'git_sha': 'Git SHA', 'data_sha256': 'Data SHA256', 'ledger_hash': 'Ledger Hash', 'metric_name': 'Metric Name', 'metric_value': 'Metric Value'}
 
 
 def label(table, c):
@@ -193,6 +220,8 @@ def col_type(c, sample_numeric):
 def numeric_cols(table):
     with open(MARTS / f"{table}.csv", encoding="utf-8-sig", newline="") as f:
         rows = list(csv.DictReader(f))
+    if not rows:
+        return set()
     out = set()
     for c in rows[0]:
         try:
@@ -205,7 +234,7 @@ def numeric_cols(table):
 
 def block(expr):
     lines = expr.strip("\n").split("\n")
-    return lines[0] if len(lines) == 1 else "\n" + "\n".join("\t\t\t" + l for l in lines)
+    return lines[0] if len(lines) == 1 else "\n" + "\n".join("\t\t\t" + line for line in lines)
 
 
 def tmdl_table(name):
@@ -278,15 +307,18 @@ def build_model():
           "/// Full path to the repo's data\\\\bi_marts folder\n"
           f'expression DataFolder = "{folder}" meta [IsParameterQuery = true, Type = "Text", IsParameterQueryRequired = true]\n'
           f"\tlineageTag: {tag('e', 'DataFolder')}\n\n\tannotation PBI_ResultType = Text\n")
-    order = list(TABLES) + ["_Measures"]
+    tables = active_tables()
+    active = set(tables)
+    order = tables + ["_Measures"]
     write(d / "model.tmdl",
           "model Model\n\tculture: en-US\n\tdefaultPowerBIDataSourceVersion: powerBI_V3\n\tdiscourageImplicitMeasures\n\tsourceQueryCulture: en-US\n\n"
           f"annotation PBI_QueryOrder = {json.dumps(['DataFolder'] + order)}\n\n"
           "annotation __PBI_TimeIntelligenceEnabled = 0\n\n"
           + "".join(f"ref table {t}\n" for t in order))
     write(d / "relationships.tmdl", "\n".join(
-        f"relationship {tag('r', ft, fc, tt)}\n\tfromColumn: {ft}.{q(label(ft, fc))}\n\ttoColumn: {tt}.{q(label(tt, tc))}\n" for ft, fc, tt, tc in RELS))
-    for t in TABLES:
+        f"relationship {tag('r', ft, fc, tt)}\n\tfromColumn: {ft}.{q(label(ft, fc))}\n\ttoColumn: {tt}.{q(label(tt, tc))}\n"
+        for ft, fc, tt, tc in RELS if ft in active and tt in active))
+    for t in tables:
         write(d / "tables" / f"{t}.tmdl", tmdl_table(t))
     write(d / "tables" / "_Measures.tmdl", tmdl_measures())
 
@@ -511,7 +543,8 @@ def build_report():
         pd = d / "pages" / p.name
         wjson(pd / "page.json", {
             "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/1.3.0/schema.json",
-            "name": p.name, "displayName": p.display, "displayOption": "FitToPage", "height": 1080, "width": 1920})
+            "name": p.name, "displayName": p.display, "displayOption": "FitToPage", "height": 1080, "width": 1920,
+            "filterConfig": {"filters": [cat_filter("f_page_equity", "dim_ticker.Asset Class", ["equity"])]}})
         wjson(pd / "visuals" / f"{p.name}_title" / "visual.json", {
             "$schema": VC, "name": f"{p.name}_title",
             "position": {"x": 20, "y": 8, "z": 0, "width": 1380, "height": 72, "tabOrder": 0},

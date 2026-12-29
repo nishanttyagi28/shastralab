@@ -15,8 +15,17 @@ confirm `date` is typed as Date.
 | `fact_model_forecasts.csv` | ticker x model x date | `ticker`, `date` | dim_ticker, dim_date |
 | `fact_rag_evals.csv` | config x eval case | `config`, `case_id` | dim_ticker, dim_date |
 | `fact_audit_ledger.csv` | one row per event | `seq` | dim_date |
+| `fact_portfolio_weights.csv` | date x method x ticker | `method` | dim_ticker, dim_date |
+| `fact_cpcv_summary.csv` | one row per strategy | `strategy` | - |
+| `fact_quantile_forecasts.csv` | date x ticker x model | `ticker`, `model` | dim_ticker, dim_date |
+| `fact_model_benchmark.csv` | one row per model | `model` | - |
+| `fact_cross_asset_corr.csv` | date x pair | `ticker_a`, `ticker_b` | dim_ticker, dim_date |
+| `fact_drift.csv` | date x feature x metric | `date`, `feature`, `metric` | dim_date |
+| `fact_experiments.csv` | run x metric | `run_id`, `metric_name` | - |
 
-Join keys: every fact `ticker` -> `dim_ticker.ticker`; every fact `date` -> `dim_date.date`.
+Join keys: every fact `ticker` (and `ticker_a` / `ticker_b`) -> `dim_ticker.ticker`;
+every fact `date` -> `dim_date.date`. Crypto rows use `asset_class = "crypto"`,
+`exchange = "CRYPTO"`, `currency = "USD"`, `sector = "Digital Assets"`.
 
 ### Column notes
 
@@ -37,6 +46,17 @@ Join keys: every fact `ticker` -> `dim_ticker.ticker`; every fact `date` -> `dim
   `answer_relevance`.
 - `fact_audit_ledger`: `seq`, `timestamp`, `actor`, `action`, `payload` (JSON text),
   `prev_hash`, `hash` (SHA-256 chain over canonical JSON).
+- `fact_portfolio_weights`: latest long-only weights for `hrp`, `risk_parity` and
+  `turnover_penalized` allocators on weekly (`W-FRI`) aligned returns.
+- `fact_cpcv_summary`: combinatorial purged cross-validation Sharpe distribution, PBO,
+  deflated Sharpe ratio and raw/Holm/BH p-values per strategy.
+- `fact_quantile_forecasts`: point and 10/50/90% forecasts per ticker and model, including
+  post-cutoff Kronos walk-forward rows when available.
+- `fact_model_benchmark`: post-cutoff model comparison (`n`, RMSE, MAE, directional
+  accuracy, rank IC, 80% coverage, pinball loss, Diebold-Mariano p-value).
+- `fact_cross_asset_corr`: trailing 26-week rolling correlations for every ticker pair.
+- `fact_drift`: feature PSI/KS and prediction drift checks with thresholds and alert flags.
+- `fact_experiments`: insert-only experiment store runs joined to the audit ledger hash.
 
 ## Relationships (Power BI Model view)
 

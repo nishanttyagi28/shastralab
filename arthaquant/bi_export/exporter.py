@@ -7,6 +7,8 @@ from pathlib import Path
 
 import pandas as pd
 
+from arthaquant.config import asset_class
+
 MART_FILES: tuple[str, ...] = (
     "dim_ticker",
     "dim_date",
@@ -16,6 +18,16 @@ MART_FILES: tuple[str, ...] = (
     "fact_rag_evals",
     "fact_audit_ledger",
 )
+NEW_MART_FILES: tuple[str, ...] = (
+    "fact_portfolio_weights",
+    "fact_cpcv_summary",
+    "fact_quantile_forecasts",
+    "fact_model_benchmark",
+    "fact_cross_asset_corr",
+    "fact_drift",
+    "fact_experiments",
+)
+ALL_MART_FILES: tuple[str, ...] = MART_FILES + NEW_MART_FILES
 
 FACT_COLUMNS: dict[str, tuple[str, ...]] = {
     "fact_backtest_daily": ("date", "ticker", "position", "net_return", "equity"),
@@ -68,12 +80,71 @@ FACT_COLUMNS: dict[str, tuple[str, ...]] = {
     ),
 }
 
+NEW_FACT_COLUMNS: dict[str, tuple[str, ...]] = {
+    "fact_portfolio_weights": ("date", "method", "ticker", "weight"),
+    "fact_cpcv_summary": (
+        "strategy",
+        "n_paths",
+        "sharpe_mean",
+        "sharpe_std",
+        "dsr",
+        "pbo",
+        "p_value_raw",
+        "p_value_holm",
+        "p_value_bh",
+    ),
+    "fact_quantile_forecasts": (
+        "date",
+        "ticker",
+        "horizon_days",
+        "model",
+        "pred_return",
+        "q10",
+        "q50",
+        "q90",
+        "n_samples",
+    ),
+    "fact_model_benchmark": (
+        "model",
+        "n",
+        "rmse",
+        "mae",
+        "dir_acc",
+        "ic",
+        "coverage_80",
+        "pinball",
+        "dm_pvalue",
+        "window_start",
+        "window_end",
+    ),
+    "fact_cross_asset_corr": ("date", "ticker_a", "ticker_b", "freq", "window", "corr"),
+    "fact_drift": ("date", "feature", "metric", "value", "threshold", "alert"),
+    "fact_experiments": (
+        "run_id",
+        "created_at",
+        "kind",
+        "feature_version",
+        "git_sha",
+        "data_sha256",
+        "ledger_hash",
+        "metric_name",
+        "metric_value",
+    ),
+}
+
 _SORT_COLUMNS: dict[str, tuple[str, ...]] = {
     "fact_backtest_daily": ("date", "ticker"),
     "fact_regimes_vol": ("date", "ticker"),
     "fact_model_forecasts": ("date", "ticker", "model"),
     "fact_rag_evals": ("date", "config", "case_id"),
     "fact_audit_ledger": ("seq",),
+    "fact_portfolio_weights": ("date", "method", "ticker"),
+    "fact_cpcv_summary": ("strategy",),
+    "fact_quantile_forecasts": ("date", "ticker", "model"),
+    "fact_model_benchmark": ("model",),
+    "fact_cross_asset_corr": ("date", "ticker_a", "ticker_b"),
+    "fact_drift": ("date", "feature", "metric"),
+    "fact_experiments": ("created_at", "run_id", "metric_name"),
 }
 
 _TICKER_META: dict[str, tuple[str, str, str, str]] = {
@@ -83,6 +154,9 @@ _TICKER_META: dict[str, tuple[str, str, str, str]] = {
     "INFY.NS": ("Infosys Ltd", "Information Technology", "INR", "NSE"),
     "AAPL": ("Apple Inc.", "Information Technology", "USD", "NASDAQ"),
     "MSFT": ("Microsoft Corp.", "Information Technology", "USD", "NASDAQ"),
+    "BTC-USD": ("Bitcoin", "Digital Assets", "USD", "CRYPTO"),
+    "ETH-USD": ("Ethereum", "Digital Assets", "USD", "CRYPTO"),
+    "SOL-USD": ("Solana", "Digital Assets", "USD", "CRYPTO"),
     "PORTFOLIO": ("Equal-weight momentum portfolio", "Portfolio", "MIXED", "INTERNAL"),
 }
 
@@ -107,7 +181,7 @@ def build_dim_ticker(tickers: Sequence[str]) -> pd.DataFrame:
                 "sector": sector,
                 "currency": currency,
                 "exchange": exchange,
-                "asset_class": "portfolio" if ticker == "PORTFOLIO" else "equity",
+                "asset_class": "crypto" if asset_class(ticker) == "crypto" else "equity",
             }
         )
     return pd.DataFrame(rows)
@@ -132,6 +206,11 @@ def build_dim_date(dates: Sequence[object]) -> pd.DataFrame:
     )
 
 
+_EMPTY_INPUTS: dict[str, pd.DataFrame] = {
+    name: pd.DataFrame(columns=list(cols)) for name, cols in NEW_FACT_COLUMNS.items()
+}
+
+
 def build_marts(
     *,
     tickers: Sequence[str],
@@ -140,6 +219,13 @@ def build_marts(
     model_forecasts: pd.DataFrame,
     rag_evals: pd.DataFrame,
     audit_events: pd.DataFrame,
+    portfolio_weights: pd.DataFrame | None = None,
+    cpcv_summary: pd.DataFrame | None = None,
+    quantile_forecasts: pd.DataFrame | None = None,
+    model_benchmark: pd.DataFrame | None = None,
+    cross_asset_corr: pd.DataFrame | None = None,
+    drift: pd.DataFrame | None = None,
+    experiments: pd.DataFrame | None = None,
 ) -> dict[str, pd.DataFrame]:
     raw = {
         "fact_backtest_daily": backtest_daily,
@@ -147,22 +233,54 @@ def build_marts(
         "fact_model_forecasts": model_forecasts,
         "fact_rag_evals": rag_evals,
         "fact_audit_ledger": audit_events,
+        "fact_portfolio_weights": portfolio_weights
+        if portfolio_weights is not None
+        else _EMPTY_INPUTS["fact_portfolio_weights"],
+        "fact_cpcv_summary": cpcv_summary
+        if cpcv_summary is not None
+        else _EMPTY_INPUTS["fact_cpcv_summary"],
+        "fact_quantile_forecasts": quantile_forecasts
+        if quantile_forecasts is not None
+        else _EMPTY_INPUTS["fact_quantile_forecasts"],
+        "fact_model_benchmark": model_benchmark
+        if model_benchmark is not None
+        else _EMPTY_INPUTS["fact_model_benchmark"],
+        "fact_cross_asset_corr": cross_asset_corr
+        if cross_asset_corr is not None
+        else _EMPTY_INPUTS["fact_cross_asset_corr"],
+        "fact_drift": drift if drift is not None else _EMPTY_INPUTS["fact_drift"],
+        "fact_experiments": experiments
+        if experiments is not None
+        else _EMPTY_INPUTS["fact_experiments"],
     }
+    columns_by_mart = {**FACT_COLUMNS, **NEW_FACT_COLUMNS}
     facts: dict[str, pd.DataFrame] = {}
-    for name, columns in FACT_COLUMNS.items():
+    for name, columns in columns_by_mart.items():
         df = raw[name].copy()
         missing = [c for c in columns if c not in df.columns]
         if missing:
             raise ValueError(f"{name} missing required columns: {missing}")
         df = df[list(columns)]
-        df["date"] = _iso_date(df["date"])
-        facts[name] = df.sort_values(list(_SORT_COLUMNS[name])).reset_index(drop=True)
+        if len(df):
+            for date_col in ("date", "window_start", "window_end"):
+                if date_col in df.columns:
+                    df[date_col] = _iso_date(df[date_col])
+        sort_cols = [c for c in _SORT_COLUMNS[name] if c in df.columns]
+        if sort_cols and len(df):
+            df = df.sort_values(sort_cols).reset_index(drop=True)
+        else:
+            df = df.reset_index(drop=True)
+        facts[name] = df
 
     all_tickers = list(tickers) + [
         str(t) for name in ("fact_backtest_daily", "fact_regimes_vol", "fact_model_forecasts")
         for t in facts[name]["ticker"].unique()
     ]
     all_tickers += [str(t) for t in facts["fact_rag_evals"]["ticker"].dropna().unique()]
+    all_tickers += [str(t) for t in facts["fact_portfolio_weights"]["ticker"].dropna().unique()]
+    all_tickers += [str(t) for t in facts["fact_quantile_forecasts"]["ticker"].dropna().unique()]
+    for col in ("ticker_a", "ticker_b"):
+        all_tickers += [str(t) for t in facts["fact_cross_asset_corr"][col].dropna().unique()]
     dim_ticker = build_dim_ticker(all_tickers)
 
     known_tickers = set(dim_ticker["ticker"])
@@ -171,6 +289,8 @@ def build_marts(
         "fact_regimes_vol",
         "fact_model_forecasts",
         "fact_rag_evals",
+        "fact_portfolio_weights",
+        "fact_quantile_forecasts",
     ):
         unknown = sorted(set(facts[name]["ticker"].astype(str)) - known_tickers)
         if unknown:
@@ -178,13 +298,22 @@ def build_marts(
 
     all_dates = [
         str(d)
-        for name in FACT_COLUMNS
+        for name in columns_by_mart
+        if "date" in facts[name].columns
         for d in facts[name]["date"].unique()
         if str(d) != "NaT"
     ]
     dim_date = build_dim_date(all_dates)
     known_dates = set(dim_date["date"])
-    for name in ("fact_backtest_daily", "fact_regimes_vol", "fact_model_forecasts"):
+    for name in (
+        "fact_backtest_daily",
+        "fact_regimes_vol",
+        "fact_model_forecasts",
+        "fact_portfolio_weights",
+        "fact_quantile_forecasts",
+        "fact_cross_asset_corr",
+        "fact_drift",
+    ):
         missing_dates = sorted(set(facts[name]["date"].astype(str)) - known_dates)
         if missing_dates:
             raise ValueError(f"{name} has dates missing from dim_date: {missing_dates[:5]}")
@@ -200,7 +329,7 @@ def export_marts(marts: Mapping[str, pd.DataFrame], out_dir: Path | str) -> dict
     out = Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
     counts: dict[str, int] = {}
-    for name in MART_FILES:
+    for name in ALL_MART_FILES:
         df = marts[name]
         df.to_csv(out / f"{name}.csv", index=False, encoding="utf-8")
         counts[name] = int(len(df))
@@ -231,8 +360,17 @@ confirm `date` is typed as Date.
 | `fact_model_forecasts.csv` | ticker x model x date | `ticker`, `date` | dim_ticker, dim_date |
 | `fact_rag_evals.csv` | config x eval case | `config`, `case_id` | dim_ticker, dim_date |
 | `fact_audit_ledger.csv` | one row per event | `seq` | dim_date |
+| `fact_portfolio_weights.csv` | date x method x ticker | `method` | dim_ticker, dim_date |
+| `fact_cpcv_summary.csv` | one row per strategy | `strategy` | - |
+| `fact_quantile_forecasts.csv` | date x ticker x model | `ticker`, `model` | dim_ticker, dim_date |
+| `fact_model_benchmark.csv` | one row per model | `model` | - |
+| `fact_cross_asset_corr.csv` | date x pair | `ticker_a`, `ticker_b` | dim_ticker, dim_date |
+| `fact_drift.csv` | date x feature x metric | `date`, `feature`, `metric` | dim_date |
+| `fact_experiments.csv` | run x metric | `run_id`, `metric_name` | - |
 
-Join keys: every fact `ticker` -> `dim_ticker.ticker`; every fact `date` -> `dim_date.date`.
+Join keys: every fact `ticker` (and `ticker_a` / `ticker_b`) -> `dim_ticker.ticker`;
+every fact `date` -> `dim_date.date`. Crypto rows use `asset_class = "crypto"`,
+`exchange = "CRYPTO"`, `currency = "USD"`, `sector = "Digital Assets"`.
 
 ### Column notes
 
@@ -253,6 +391,17 @@ Join keys: every fact `ticker` -> `dim_ticker.ticker`; every fact `date` -> `dim
   `answer_relevance`.
 - `fact_audit_ledger`: `seq`, `timestamp`, `actor`, `action`, `payload` (JSON text),
   `prev_hash`, `hash` (SHA-256 chain over canonical JSON).
+- `fact_portfolio_weights`: latest long-only weights for `hrp`, `risk_parity` and
+  `turnover_penalized` allocators on weekly (`W-FRI`) aligned returns.
+- `fact_cpcv_summary`: combinatorial purged cross-validation Sharpe distribution, PBO,
+  deflated Sharpe ratio and raw/Holm/BH p-values per strategy.
+- `fact_quantile_forecasts`: point and 10/50/90% forecasts per ticker and model, including
+  post-cutoff Kronos walk-forward rows when available.
+- `fact_model_benchmark`: post-cutoff model comparison (`n`, RMSE, MAE, directional
+  accuracy, rank IC, 80% coverage, pinball loss, Diebold-Mariano p-value).
+- `fact_cross_asset_corr`: trailing 26-week rolling correlations for every ticker pair.
+- `fact_drift`: feature PSI/KS and prediction drift checks with thresholds and alert flags.
+- `fact_experiments`: insert-only experiment store runs joined to the audit ledger hash.
 
 ## Relationships (Power BI Model view)
 

@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import math
 import re
-from datetime import date, datetime
+from datetime import UTC, date, datetime
 from decimal import Decimal
 from pathlib import Path
 from typing import Annotated, Any
@@ -14,14 +14,22 @@ from fastapi import Depends, FastAPI, HTTPException, Query, Request
 from pydantic import BaseModel, Field
 
 from arthaquant.config import DATA_DIR
+from arthaquant.config import asset_class as ticker_asset_class
 from arthaquant.evals.suite import AgentConfig, generate_answer
+from arthaquant.governance import experiments
 from arthaquant.governance.ledger import AuditLedger
+from arthaquant.governance.provenance import DecisionProvenance
+from arthaquant.models.kronos import kronos_available
+from arthaquant.rag.agent import ResearchAgent
 from arthaquant.rag.grounding import verify_claims
 from arthaquant.rag.hybrid import default_retriever
+from arthaquant.schemas import AssetClass, Citation, ExperimentRun, QuantileForecast
 
 WAREHOUSE_NAME = "arthaquant.duckdb"
 LEDGER_NAME = "audit_ledger.sqlite"
+EXPERIMENTS_NAME = "experiments.sqlite"
 _MARKER_RE = re.compile(r"\[[^\]]+\]")
+_PORTFOLIO_METHODS = ("hrp", "risk_parity", "turnover_penalized")
 
 
 class Store:
@@ -29,16 +37,20 @@ class Store:
         self.data_dir = Path(data_dir)
         self.warehouse = self.data_dir / WAREHOUSE_NAME
         self.ledger_path = self.data_dir / LEDGER_NAME
+        self.experiments_path = self.data_dir / EXPERIMENTS_NAME
 
-    def query(self, sql: str) -> pd.DataFrame:
+    def ensure_warehouse(self) -> None:
         if not self.warehouse.exists():
             raise HTTPException(
                 status_code=503,
                 detail="warehouse not built; run python -m arthaquant.pipeline",
             )
+
+    def query(self, sql: str, params: list[Any] | None = None) -> pd.DataFrame:
+        self.ensure_warehouse()
         conn = duckdb.connect(str(self.warehouse), read_only=True)
         try:
-            return conn.execute(sql).fetchdf()
+            return conn.execute(sql, params or []).fetchdf()
         finally:
             conn.close()
 
@@ -77,6 +89,9 @@ class HealthResponse(BaseModel):
     warehouse_ready: bool
     ledger_ready: bool
     counts: dict[str, int]
+    kronos_available: bool
+    ledger_chain_ok: bool
+    warehouse_updated_at: datetime | None
 
 
 class RegimeSummary(BaseModel):
@@ -162,6 +177,31 @@ class AuditResponse(BaseModel):
     recent: list[AuditEventOut]
 
 
+class UniverseRow(BaseModel):
+    ticker: str
+    asset_class: str
+    exchange: str
+    currency: str
+
+
+class ResearchAgentRequest(BaseModel):
+    question: str = Field(min_length=1)
+    ticker: str | None = None
+    max_steps: int = Field(default=4, ge=1, le=20)
+
+
+class ResearchAgentResponse(BaseModel):
+    answer: str
+    citations: list[Citation]
+    steps: list[dict[str, Any]]
+    faithfulness: float
+    provenance_hash: str
+
+
+class ProvenanceOut(DecisionProvenance):
+    chain_ok: bool
+
+
 def get_store(request: Request) -> Store:
     store: Store = request.app.state.store
     return store
@@ -177,8 +217,15 @@ def _metric_value(value: Any) -> float | int | None:
     return None
 
 
+def _filter_asset_class(df: pd.DataFrame, asset_class: AssetClass | None) -> pd.DataFrame:
+    if asset_class is None or df.empty or "ticker" not in df.columns:
+        return df
+    mask = df["ticker"].astype(str).map(lambda t: ticker_asset_class(t) == asset_class)
+    return df.loc[mask].reset_index(drop=True)
+
+
 def create_app(data_dir: Path | str | None = None) -> FastAPI:
-    app = FastAPI(title="ArthaQuant API", version="0.1.0")
+    app = FastAPI(title="ArthaQuant API", version="0.2.0")
     app.state.store = Store(data_dir if data_dir is not None else DATA_DIR)
 
     @app.get("/health", response_model=HealthResponse)
@@ -196,20 +243,235 @@ def create_app(data_dir: Path | str | None = None) -> FastAPI:
             for key, table in tables.items():
                 row = store.query(f"SELECT COUNT(*) AS n FROM {table}").iloc[0]
                 counts[key] = int(row["n"])
+        ledger_ready = store.ledger_path.exists()
+        ledger_chain_ok = False
+        if ledger_ready:
+            ledger_chain_ok = AuditLedger(store.ledger_path).verify_chain()
+        updated_at = (
+            datetime.fromtimestamp(store.warehouse.stat().st_mtime, UTC)
+            if warehouse_ready
+            else None
+        )
         return HealthResponse(
             status="ok",
             warehouse_ready=warehouse_ready,
-            ledger_ready=store.ledger_path.exists(),
+            ledger_ready=ledger_ready,
             counts=counts,
+            kronos_available=bool(kronos_available()),
+            ledger_chain_ok=ledger_chain_ok,
+            warehouse_updated_at=updated_at,
         )
+
+    @app.get("/api/v1/universe", response_model=list[UniverseRow])
+    def universe(
+        store: StoreDep, asset_class: AssetClass | None = None
+    ) -> list[UniverseRow]:
+        df = store.query(
+            "SELECT ticker, asset_class, exchange, currency FROM dim_ticker "
+            "WHERE ticker <> 'PORTFOLIO' ORDER BY ticker"
+        )
+        if asset_class is not None:
+            df = df.loc[df["asset_class"].astype(str) == asset_class]
+        return [
+            UniverseRow(
+                ticker=str(row["ticker"]),
+                asset_class=str(row["asset_class"]),
+                exchange=str(row["exchange"]),
+                currency=str(row["currency"]),
+            )
+            for row in df.to_dict(orient="records")
+        ]
+
+    @app.get("/api/v1/quant/cpcv")
+    def quant_cpcv(store: StoreDep) -> list[dict[str, Any]]:
+        return _records(store.query("SELECT * FROM fact_cpcv_summary ORDER BY strategy"))
+
+    @app.get("/api/v1/portfolio/weights")
+    def portfolio_weights(
+        store: StoreDep,
+        method: str = Query(default="hrp"),
+        asset_class: AssetClass | None = None,
+    ) -> list[dict[str, Any]]:
+        store.ensure_warehouse()
+        if method not in _PORTFOLIO_METHODS:
+            raise HTTPException(status_code=404, detail=f"unknown portfolio method {method}")
+        latest = store.query(
+            "SELECT MAX(date) AS d FROM fact_portfolio_weights WHERE method = ?", [method]
+        ).iloc[0]["d"]
+        if latest is None or pd.isna(latest):
+            return []
+        df = store.query(
+            "SELECT date, method, ticker, weight FROM fact_portfolio_weights "
+            "WHERE method = ? AND date = ? ORDER BY ticker",
+            [method, pd.Timestamp(latest).date()],
+        )
+        df = _filter_asset_class(df, asset_class)
+        return _records(df)
+
+    @app.get("/api/v1/models/quantile", response_model=list[QuantileForecast])
+    def model_quantile(
+        store: StoreDep,
+        ticker: str | None = None,
+        model: str | None = None,
+    ) -> list[QuantileForecast]:
+        clauses: list[str] = []
+        params: list[Any] = []
+        if ticker is not None:
+            clauses.append("ticker = ?")
+            params.append(ticker)
+        if model is not None:
+            clauses.append("model = ?")
+            params.append(model)
+        sql = "SELECT * FROM fact_quantile_forecasts"
+        if clauses:
+            sql += " WHERE " + " AND ".join(clauses)
+        sql += " ORDER BY date, ticker, model"
+        df = store.query(sql, params)
+        out: list[QuantileForecast] = []
+        for row in df.to_dict(orient="records"):
+            vals = [
+                _clean(row.get(k)) for k in ("pred_return", "q10", "q50", "q90")
+            ]
+            if any(v is None for v in vals):
+                continue
+            pred, q10, q50, q90 = (float(v) for v in vals)
+            n_samples = _clean(row.get("n_samples"))
+            out.append(
+                QuantileForecast(
+                    ticker=str(row["ticker"]),
+                    as_of=pd.Timestamp(row["date"]).date(),
+                    horizon_days=int(row["horizon_days"]),
+                    model=str(row["model"]),
+                    pred_return=pred,
+                    q10=q10,
+                    q50=q50,
+                    q90=q90,
+                    n_samples=int(n_samples) if n_samples is not None else None,
+                )
+            )
+        return out
+
+    @app.get("/api/v1/models/benchmark")
+    def model_benchmark(store: StoreDep) -> list[dict[str, Any]]:
+        return _records(store.query("SELECT * FROM fact_model_benchmark ORDER BY model"))
+
+    @app.get("/api/v1/market/correlation")
+    def market_correlation(
+        store: StoreDep, freq: str = Query(default="W-FRI")
+    ) -> list[dict[str, Any]]:
+        latest = store.query(
+            "SELECT MAX(date) AS d FROM fact_cross_asset_corr WHERE freq = ?", [freq]
+        ).iloc[0]["d"]
+        if latest is None or pd.isna(latest):
+            return []
+        df = store.query(
+            "SELECT date, ticker_a, ticker_b, freq, \"window\", corr FROM fact_cross_asset_corr "
+            "WHERE freq = ? AND date = ? ORDER BY ticker_a, ticker_b",
+            [freq, pd.Timestamp(latest).date()],
+        )
+        return _records(df)
+
+    @app.post("/api/v1/research/agent", response_model=ResearchAgentResponse)
+    def research_agent(
+        payload: ResearchAgentRequest, store: StoreDep
+    ) -> ResearchAgentResponse:
+        if payload.ticker and ticker_asset_class(payload.ticker) == "crypto":
+            raise HTTPException(status_code=422, detail="filing research is equity-only")
+        store.ensure_warehouse()
+        ticker = payload.ticker or "TCS.NS"
+        agent = ResearchAgent(
+            db_path=store.warehouse,
+            prices_path=store.data_dir / "raw" / "prices.parquet",
+            ledger=AuditLedger(store.ledger_path),
+        )
+        report = agent.research(ticker, payload.question)
+        retriever = default_retriever()
+        chunks_by_id = {c.chunk_id: c for c in retriever.chunks}
+        cited_texts = [
+            chunks_by_id[c.chunk_id].text
+            for c in report.citations
+            if c.chunk_id in chunks_by_id
+        ]
+        if cited_texts:
+            verification = verify_claims(_MARKER_RE.sub("", report.synthesis), cited_texts)
+            faithfulness = float(verification.accuracy)
+        else:
+            faithfulness = 1.0 if report.grounded else 0.0
+        return ResearchAgentResponse(
+            answer=report.synthesis,
+            citations=report.citations,
+            steps=[s.model_dump() for s in report.steps[: payload.max_steps]],
+            faithfulness=faithfulness,
+            provenance_hash=report.audit_hash,
+        )
+
+    @app.get("/api/v1/governance/drift")
+    def governance_drift(
+        store: StoreDep, alerts_only: bool = Query(default=True)
+    ) -> list[dict[str, Any]]:
+        sql = "SELECT date, feature, metric, value, threshold, alert FROM fact_drift"
+        if alerts_only:
+            sql += " WHERE alert = TRUE"
+        sql += " ORDER BY date, feature, metric"
+        return _records(store.query(sql))
+
+    @app.get(
+        "/api/v1/governance/provenance/{decision_id}", response_model=ProvenanceOut
+    )
+    def governance_provenance(decision_id: str, store: StoreDep) -> ProvenanceOut:
+        store.ensure_warehouse()
+        if not store.ledger_path.exists():
+            raise HTTPException(status_code=404, detail="decision not found")
+        ledger = AuditLedger(store.ledger_path)
+        found: DecisionProvenance | None = None
+        for event in ledger.events():
+            if event.action != "decision_provenance":
+                continue
+            payload = dict(event.payload)
+            signal_id = str(payload.get("signal_id", ""))
+            if signal_id != decision_id and event.hash != decision_id:
+                continue
+            payload["ledger_seq"] = event.seq
+            payload["ledger_hash"] = event.hash
+            found = DecisionProvenance.model_validate(payload)
+            break
+        if found is None:
+            raise HTTPException(status_code=404, detail="decision not found")
+        return ProvenanceOut(**found.model_dump(), chain_ok=ledger.verify_chain())
+
+    @app.get("/api/v1/experiments", response_model=list[ExperimentRun])
+    def list_experiments(
+        store: StoreDep,
+        kind: str | None = None,
+        limit: int = Query(default=50, ge=1, le=500),
+    ) -> list[ExperimentRun]:
+        store.ensure_warehouse()
+        if not store.experiments_path.exists():
+            return []
+        return experiments.list_runs(
+            kind=kind, limit=limit, path=store.experiments_path
+        )
+
+    @app.get("/api/v1/experiments/{run_id}", response_model=ExperimentRun)
+    def get_experiment(run_id: str, store: StoreDep) -> ExperimentRun:
+        store.ensure_warehouse()
+        if not store.experiments_path.exists():
+            raise HTTPException(status_code=404, detail="run not found")
+        run = experiments.get_run(run_id, path=store.experiments_path)
+        if run is None:
+            raise HTTPException(status_code=404, detail="run not found")
+        return run
 
     @app.get("/api/v1/quant/backtest", response_model=QuantBacktestResponse)
     def quant_backtest(
-        store: StoreDep, ticker: str = Query(default="PORTFOLIO")
+        store: StoreDep,
+        ticker: str = Query(default="PORTFOLIO"),
+        asset_class: AssetClass | None = None,
     ) -> QuantBacktestResponse:
         metrics_df = store.query("SELECT * FROM quant_metrics ORDER BY ticker")
         if metrics_df.empty:
             raise HTTPException(status_code=404, detail="no backtest metrics available")
+        metrics_df = _filter_asset_class(metrics_df, asset_class)
         by_ticker: dict[str, dict[str, float | int | None]] = {}
         for row in metrics_df.to_dict(orient="records"):
             name = str(row["ticker"])
@@ -226,6 +488,12 @@ def create_app(data_dir: Path | str | None = None) -> FastAPI:
             else None
         )
         regimes_df = store.query("SELECT * FROM regimes_vol")
+        if asset_class is not None:
+            regimes_df = regimes_df.loc[
+                regimes_df["ticker"].astype(str).map(
+                    lambda t: ticker_asset_class(t) == asset_class
+                )
+            ].reset_index(drop=True)
         counts = {
             str(k): int(v)
             for k, v in regimes_df["regime_name"].value_counts().sort_index().items()
@@ -253,9 +521,13 @@ def create_app(data_dir: Path | str | None = None) -> FastAPI:
         )
 
     @app.get("/api/v1/models/forecasts", response_model=ModelForecastsResponse)
-    def model_forecasts(store: StoreDep) -> ModelForecastsResponse:
+    def model_forecasts(
+        store: StoreDep, asset_class: AssetClass | None = None
+    ) -> ModelForecastsResponse:
         fdf = store.query("SELECT * FROM model_forecasts ORDER BY date, ticker, model")
         mdf = store.query("SELECT * FROM model_metrics ORDER BY ticker, model, target")
+        fdf = _filter_asset_class(fdf, asset_class)
+        mdf = _filter_asset_class(mdf, asset_class)
         forecast_rows = [
             ForecastRow(
                 date=pd.Timestamp(row["date"]).date() if row.get("date") is not None else None,

@@ -108,15 +108,16 @@ def test_forecast_date_equals_last_price_date(pipeline_result: PipelineResult) -
     assert pipeline_result.summary["forecasts"]["as_of"] == max(last_by_ticker.values())
 
 
-def test_pipeline_rerun_resets_audit_ledger(tmp_path: Path) -> None:
+def test_pipeline_rerun_appends_audit_ledger(tmp_path: Path) -> None:
     prices = synthetic_prices(seed=42, n_days=260)
     prices = prices[prices["ticker"].isin(TICKERS[:2])].reset_index(drop=True)
     first = run_pipeline(data_dir=tmp_path, prices=prices, model_epochs=1, model_folds=2)
     second = run_pipeline(data_dir=tmp_path, prices=prices, model_epochs=1, model_folds=2)
-    assert first.summary["audit"]["events"] == 4
-    assert second.summary["audit"]["events"] == 4
+    assert first.summary["audit"]["events"] >= 4
+    assert second.summary["audit"]["events"] > first.summary["audit"]["events"]
     assert second.summary["audit"]["chain_valid"] is True
-    assert [e.seq for e in AuditLedger(second.ledger_path).events()] == [1, 2, 3, 4]
+    events = AuditLedger(second.ledger_path).events()
+    assert [e.seq for e in events] == list(range(1, len(events) + 1))
     assert AuditLedger(second.ledger_path).verify_chain() is True
 
 

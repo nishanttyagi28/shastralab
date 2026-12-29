@@ -1,0 +1,13 @@
+.git
+.gitignore
+.venv
+.opencode
+.pytest_cache
+.ruff_cache
+.mypy_cache
+__pycache__
+*.pyc
+data
+.model_cache
+docs
+tests

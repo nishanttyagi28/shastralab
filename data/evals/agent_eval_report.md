@@ -1,6 +1,6 @@
 # ArthaQuant AgentEval report
 
-- Generated: 2026-12-28T19:48:45.222979+00:00
+- Generated: 2026-12-29T09:49:00.878313+00:00
 - Corpus chunks: 12
 - Eval cases: 12
 - Baseline config: hybrid-strict-v1
