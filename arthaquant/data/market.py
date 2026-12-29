@@ -1,12 +1,21 @@
 from __future__ import annotations
 
+from collections.abc import Sequence
 from datetime import date, timedelta
 
 import numpy as np
 import pandas as pd
 import yfinance as yf
 
-from arthaquant.config import LOOKBACK_YEARS, PRICES_PATH, RAW_DIR, SEED, TICKERS
+from arthaquant.config import (
+    ALL_TICKERS,
+    LOOKBACK_YEARS,
+    PRICE_TTL_HOURS,
+    PRICES_PATH,
+    RAW_DIR,
+    SEED,
+    TICKERS,
+)
 
 COLUMNS = ["date", "ticker", "open", "high", "low", "close", "adj_close", "volume"]
 
@@ -78,6 +87,16 @@ def synthetic_prices(seed: int = SEED, n_days: int = 260) -> pd.DataFrame:
             )
         )
     return pd.concat(frames, ignore_index=True)[COLUMNS]
+
+
+def fetch_prices(
+    tickers: Sequence[str] = ALL_TICKERS, ttl_hours: float = PRICE_TTL_HOURS, force: bool = False
+) -> pd.DataFrame:
+    raise NotImplementedError
+
+
+def dollar_volume(prices: pd.DataFrame) -> pd.Series:
+    raise NotImplementedError
 
 
 if __name__ == "__main__":

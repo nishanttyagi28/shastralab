@@ -23,11 +23,11 @@ ArthaQuant is a Quant Equity, Macro & Earnings Research OS: real NSE/US market d
 ## Repo map and file ownership
 | Agent | Owns (only these) |
 |---|---|
-| architect | pyproject.toml, arthaquant/__init__.py, arthaquant/schemas.py, arthaquant/config.py, arthaquant/data/, tests/test_data.py, .gitignore, .github/workflows/ci.yml |
-| quant-stats | arthaquant/quant/, tests/test_quant.py |
-| dl-transformer | arthaquant/models/, tests/test_models.py |
-| rag-eval-gov | arthaquant/rag/, arthaquant/evals/, arthaquant/governance/, tests/test_rag_eval_gov.py |
-| backend-bi | arthaquant/api/, arthaquant/bi_export/, arthaquant/pipeline.py, tests/test_api_bi.py, README.md |
+| supervisor (Phase 0) | `pyproject.toml`, `arthaquant/config.py`, `arthaquant/schemas.py`, `tests/conftest.py`, `AGENTS.md`, stub creation |
+| WS-A multi-asset | `arthaquant/data/market.py`, `arthaquant/quant/{volatility,stats,regimes,backtest,cross_asset}.py`, `tests/test_multi_asset.py` |
+| WS-B kronos-experiments | `arthaquant/models/kronos.py`, `arthaquant/governance/experiments.py`, `scripts/fetch_kronos.py`, `tests/test_kronos.py`, `tests/test_experiments.py` |
+| WS-C serving | `arthaquant/pipeline.py`, `arthaquant/refresh.py`, `arthaquant/api/app.py`, `arthaquant/bi_export/exporter.py`, `bi/build_pbip.py`, `ui/streamlit_app.py`, `Dockerfile`, `docker-compose.yml`, `.dockerignore`, `README.md`, `tests/test_api_v2.py` |
+| read-only for all | Wave 1 modules (`quant/cpcv.py`, `quant/portfolio.py`, `models/ensemble.py`, `rag/agent.py`, `governance/{provenance,monitoring}.py`, `signals/`, `data/{macro,feature_store,pdf_extractor}.py`), `governance/ledger.py`, all existing tests |
 
 Each agent edits ONLY its owned paths. Read any file; never modify another agent's files. If a shared contract (schemas.py, config.py) seems wrong, report it instead of changing it.
 

@@ -1,6 +1,7 @@
 from datetime import date, datetime
+from typing import Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 
 
 class OHLCVBar(BaseModel):
@@ -82,3 +83,36 @@ class BacktestMetrics(BaseModel):
     volatility: float
     win_rate: float
     n_trades: int
+
+
+AssetClass = Literal["equity", "crypto"]
+
+
+class QuantileForecast(BaseModel):
+    ticker: str
+    as_of: date
+    horizon_days: int
+    model: str
+    pred_return: float  # mean of sampled/quantile 5d log return
+    q10: float
+    q50: float
+    q90: float
+    n_samples: int | None = None
+
+    @model_validator(mode="after")
+    def _ordered(self) -> "QuantileForecast":
+        if not self.q10 <= self.q50 <= self.q90:
+            raise ValueError("quantiles not ordered")
+        return self
+
+
+class ExperimentRun(BaseModel):
+    run_id: str
+    created_at: datetime
+    kind: str
+    git_sha: str | None
+    data_sha256: str
+    feature_version: str
+    params: dict[str, object]
+    metrics: dict[str, float | None]
+    ledger_hash: str | None

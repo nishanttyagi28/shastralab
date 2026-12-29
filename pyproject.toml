@@ -22,6 +22,11 @@ dependencies = [
     "yfinance",
 ]
 
+[project.optional-dependencies]
+kronos = ["einops", "huggingface_hub", "safetensors", "tqdm"]
+ui = ["streamlit", "altair"]
+dev = ["pytest", "ruff", "mypy"]
+
 [tool.ruff]
 line-length = 100
 target-version = "py312"
