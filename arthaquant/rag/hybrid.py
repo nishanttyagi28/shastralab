@@ -1,8 +1,10 @@
 from __future__ import annotations
 
+import os
 import re
 from dataclasses import dataclass
 from functools import lru_cache
+from typing import TYPE_CHECKING
 
 import numpy as np
 from rank_bm25 import BM25Okapi
@@ -11,6 +13,9 @@ from sklearn.metrics.pairwise import cosine_similarity
 
 from arthaquant.data.filings import load_filings
 from arthaquant.schemas import Citation, FilingChunk
+
+if TYPE_CHECKING:
+    from arthaquant.rag.cited_adapter import CitedRagRetriever
 
 _TOKEN_RE = re.compile(r"[a-z]+[0-9]*(?:[a-z]+[0-9]*)*|[0-9][0-9,]*(?:\.[0-9]+)?%?")
 
@@ -142,8 +147,21 @@ class HybridRetriever:
 
 
 @lru_cache(maxsize=1)
-def default_retriever() -> HybridRetriever:
+def _hybrid_default() -> HybridRetriever:
     return HybridRetriever()
+
+
+@lru_cache(maxsize=1)
+def _cited_default() -> CitedRagRetriever:
+    from arthaquant.rag.cited_adapter import CitedRagRetriever
+
+    return CitedRagRetriever()
+
+
+def default_retriever() -> HybridRetriever | CitedRagRetriever:
+    if os.getenv("ARTHA_RAG_BACKEND", "hybrid").strip().lower() == "cited":
+        return _cited_default()
+    return _hybrid_default()
 
 
 def retrieve(query: str, top_k: int = 5, ticker: str | None = None) -> list[RetrievedChunk]:

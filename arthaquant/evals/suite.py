@@ -8,14 +8,22 @@ from collections import Counter
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import Any
+from typing import Any, Protocol
 
 from pydantic import Field
 
 from arthaquant.data.filings import FilingExcerpt, load_filings
 from arthaquant.rag.grounding import verify_claims
-from arthaquant.rag.hybrid import HybridRetriever, RetrievedChunk, tokenize
+from arthaquant.rag.hybrid import RetrievedChunk, default_retriever, tokenize
 from arthaquant.schemas import AgentEvalScore, FilingChunk
+
+
+class Retriever(Protocol):
+    chunks: list[FilingChunk]
+
+    def retrieve(
+        self, query: str, top_k: int = 5, ticker: str | None = None
+    ) -> list[RetrievedChunk]: ...
 
 _METRICS = (
     "faithfulness",
@@ -141,7 +149,7 @@ def _cosine(a_tokens: list[str], b_tokens: list[str]) -> float:
 
 
 def generate_answer(
-    query: str, retriever: HybridRetriever, config: AgentConfig, ticker: str | None = None
+    query: str, retriever: Retriever, config: AgentConfig, ticker: str | None = None
 ) -> GeneratedAnswer:
     hits: list[RetrievedChunk] = retriever.retrieve(query, top_k=config.top_k, ticker=ticker)
     q_tokens = set(tokenize(query))
@@ -243,10 +251,10 @@ def _aggregate(scores: list[CaseScore]) -> dict[str, float]:
 class AgentEval:
     def __init__(
         self,
-        retriever: HybridRetriever | None = None,
+        retriever: Retriever | None = None,
         cases: list[EvalCase] | None = None,
     ) -> None:
-        self.retriever = retriever if retriever is not None else HybridRetriever()
+        self.retriever = retriever if retriever is not None else default_retriever()
         self.cases = cases if cases is not None else default_cases()
         self.chunks_by_id = {c.chunk_id: c for c in self.retriever.chunks}
 
