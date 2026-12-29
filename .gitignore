@@ -11,6 +11,7 @@ htmlcov/
 *.duckdb.wal
 *.pt
 data/filings/
+evals/agenteval/runs/
 
 # keep tracked: data/raw/prices.parquet, data/bi_marts/*.csv
 

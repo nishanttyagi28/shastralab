@@ -23,6 +23,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+eval = ["nishanttyagi-agenteval"]
 kronos = ["einops", "huggingface_hub", "safetensors", "tqdm"]
 ui = ["streamlit", "altair"]
 dev = ["pytest", "ruff", "mypy"]

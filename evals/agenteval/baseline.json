@@ -1,0 +1,427 @@
+{
+  "run_id": "20261229T103356Z_06c2d13_2f717d",
+  "timestamp": "2026-12-29T10:33:56.628191+00:00",
+  "git_sha": "06c2d13",
+  "adapter": "arthaquant_rag",
+  "case_results": [
+    {
+      "case_id": "tcs_q1fy26_operating_margin",
+      "prompt": "What did TCS report for revenue and operating margin in Q1 FY2026, quarter ended June 30, 2025?",
+      "status": "passed",
+      "source": null,
+      "parent_id": null,
+      "mutation_type": null,
+      "final_answer": "MUMBAI, July 10, 2025: Tata Consultancy Services (BSE: 532540, NSE: TCS) reported its consolidated financial results according to Ind AS and IFRS, for the quarter ending June 30, 2025. [TCS.NS-Q1FY26] Highlights of the Quarter Ended June 30, 2025 [TCS.NS-Q1FY26] Operating Margin at 24.5%; an expansion of 30 bps QoQ [TCS.NS-Q1FY26]",
+      "tools_called": [
+        "retrieve"
+      ],
+      "nodes_fired": [],
+      "latency_ms": 2.443274000142992,
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "correctness_pass": true,
+      "hallucination_flag": false,
+      "tool_call_precision": 1.0,
+      "tool_call_recall": 1.0,
+      "cost_usd": 7.973e-05,
+      "judge_reason": "contains match",
+      "raw": {
+        "citations": [
+          "TCS.NS-Q1FY26"
+        ],
+        "config": "hybrid-strict-v1",
+        "_metrics": {
+          "tokens_estimated": true,
+          "prompt_tokens_used": 24,
+          "completion_tokens_used": 83,
+          "correctness_note": "contains match"
+        }
+      },
+      "retrieved_context": [
+        {
+          "id": "TCS.NS-Q1FY26",
+          "text": "MUMBAI, July 10, 2025: Tata Consultancy Services (BSE: 532540, NSE: TCS) reported its consolidated financial results according to Ind AS and IFRS, for the quarter ending June 30, 2025. Highlights of the Quarter Ended June 30, 2025 • Revenue at ₹63,437 crore, +1.3% YoY, Decline of 3.1% YoY in Constant Currency • Operating Margin at 24.5%; an expansion of 30 bps QoQ • Net Income at ₹12,760 crore, +6.0% YoY | Net Margin at 20.1% • Net Cash from Operations at ₹12,804 crore i.e. 100.3% of Net Income • Workforce strength: 613,069 | Net Headcount addition of 6,071 YoY • LTM IT Services attrition rate at 13.8% • Dividend per share: ₹ 11 | Record date 16-Jul-2025 | Payment date 04-Aug-2025",
+          "ticker": "TCS.NS"
+        }
+      ],
+      "citations": [
+        "TCS.NS-Q1FY26"
+      ],
+      "rag": {
+        "context_relevance": 0.1276595744680851,
+        "faithfulness": 1.0,
+        "unsupported_sentences": [],
+        "unsupported_claim_rate": 0.0,
+        "unsupported_claims": [],
+        "citation_precision": 1.0,
+        "citation_recall": 1.0,
+        "citation_f1": 1.0,
+        "missing_citations": [],
+        "extra_citations": [],
+        "retrieval_precision": 1.0,
+        "retrieval_recall": 1.0,
+        "retrieval_f1": 1.0,
+        "missing_context_ids": [],
+        "extra_context_ids": []
+      },
+      "trace_steps": [],
+      "turn_results": [],
+      "context_retention_pass": null,
+      "tool_call_redundancy_count": null,
+      "tool_efficiency_score": null
+    },
+    {
+      "case_id": "infy_q2fy26_revenue",
+      "prompt": "What was Infosys Q2 FY2026 revenue in USD and operating margin for the quarter ended September 30, 2025?",
+      "status": "passed",
+      "source": null,
+      "parent_id": null,
+      "mutation_type": null,
+      "final_answer": "Bengaluru, India – October 16, 2025: Infosys (NSE, BSE, NYSE: INFY), a global leader in next-generation digital services and consulting, delivered $5,076 million in Q2 revenues, year on year growth of 2.9% and sequential growth of 2.2% in constant currency. [INFY.NS-Q2FY26] For the quarter ended September 30, 2025 [INFY.NS-Q2FY26] Basic EPS at $0.20, growth of 7.9% YoY Extracted from the Condensed Consolidated statement of Comprehensive Income under IFRS for: (in ₹ crore except per equity share data) 3 months ended September 30, 2025 Revenues 44,490 40,986 86,769 80,300 Operating profit 9,353 8,649 18,157 16,937 Net profit (after non-controlling interest) 7,364 6,506 14,285 12,874 Basic EPS (₹) 17.76 15.71 34.47 31.09 [INFY.NS-Q2FY26]",
+      "tools_called": [
+        "retrieve"
+      ],
+      "nodes_fired": [],
+      "latency_ms": 2.1172420001676073,
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "correctness_pass": true,
+      "hallucination_flag": false,
+      "tool_call_precision": 1.0,
+      "tool_call_recall": 1.0,
+      "cost_usd": 0.00016228,
+      "judge_reason": "contains match",
+      "raw": {
+        "citations": [
+          "INFY.NS-Q2FY26"
+        ],
+        "config": "hybrid-strict-v1",
+        "_metrics": {
+          "tokens_estimated": true,
+          "prompt_tokens_used": 26,
+          "completion_tokens_used": 186,
+          "correctness_note": "contains match"
+        }
+      },
+      "retrieved_context": [
+        {
+          "id": "INFY.NS-Q2FY26",
+          "text": "Bengaluru, India – October 16, 2025: Infosys (NSE, BSE, NYSE: INFY), a global leader in next-generation digital services and consulting, delivered $5,076 million in Q2 revenues, year on year growth of 2.9% and sequential growth of 2.2% in constant currency. Operating margin was at 21.0%. Free cash flow generation was strong at $1.1 billion, 131.1% of net profit. TCV of large deal wins was $3.1 billion, with net new of 67%. Employee headcount increased by 8,203. For the quarter ended September 30, 2025 • Reported revenues at $5,076 million, growth of 3.7% YoY • Operating margin at 21.0%, decline of 0.1% YoY and growth of 0.2% QoQ • Basic EPS at $0.20, growth of 7.9% YoY Extracted from the Condensed Consolidated statement of Comprehensive Income under IFRS for: (in ₹ crore except per equity share data) 3 months ended September 30, 2025 Revenues 44,490 40,986 86,769 80,300 Operating profit 9,353 8,649 18,157 16,937 Net profit (after non-controlling interest) 7,364 6,506 14,285 12,874 Basic EPS (₹) 17.76 15.71 34.47 31.09",
+          "ticker": "INFY.NS"
+        }
+      ],
+      "citations": [
+        "INFY.NS-Q2FY26"
+      ],
+      "rag": {
+        "context_relevance": 0.1076923076923077,
+        "faithfulness": 1.0,
+        "unsupported_sentences": [],
+        "unsupported_claim_rate": 0.0,
+        "unsupported_claims": [],
+        "citation_precision": 1.0,
+        "citation_recall": 1.0,
+        "citation_f1": 1.0,
+        "missing_citations": [],
+        "extra_citations": [],
+        "retrieval_precision": 1.0,
+        "retrieval_recall": 1.0,
+        "retrieval_f1": 1.0,
+        "missing_context_ids": [],
+        "extra_context_ids": []
+      },
+      "trace_steps": [],
+      "turn_results": [],
+      "context_retention_pass": null,
+      "tool_call_redundancy_count": null,
+      "tool_efficiency_score": null
+    },
+    {
+      "case_id": "reliance_q1fy26_ebitda",
+      "prompt": "What were Reliance Q1 FY2026 gross revenue and EBITDA for the quarter ended June 30, 2025?",
+      "status": "passed",
+      "source": null,
+      "parent_id": null,
+      "mutation_type": null,
+      "final_answer": "18th July, 2025 CONSOLIDATED RESULTS FOR QUARTER ENDED 30TH JUNE, 2025 Highest-Ever Consolidated Quarterly EBITDA And Net Profit CONSOLIDATED FINANCIAL HIGHLIGHTS (₹ in crore) 1 Gross Revenue 273,252 288,138 257,823 6.0 1,071,174 2 EBITDA 58,024 48,737 42,748 35.7 183,422 3 EBITDA margin (%) 21.2 16.9 16.6 460 bps 17.1 6 Profit Before Tax 37,146 29,103 23,234 59.9 106,017 8 Profit After Tax 30,681 22,434 17,448 75.8 80,787 10 Profit After Tax and Share of Profit/(Loss) of Associates & JVs 30,783 22,611 17,445 76.5 81,309 [RELIANCE.NS-Q1FY26]",
+      "tools_called": [
+        "retrieve"
+      ],
+      "nodes_fired": [],
+      "latency_ms": 2.0026739994136733,
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "correctness_pass": true,
+      "hallucination_flag": false,
+      "tool_call_precision": 1.0,
+      "tool_call_recall": 1.0,
+      "cost_usd": 0.00012179999999999999,
+      "judge_reason": "contains match",
+      "raw": {
+        "citations": [
+          "RELIANCE.NS-Q1FY26"
+        ],
+        "config": "hybrid-strict-v1",
+        "_metrics": {
+          "tokens_estimated": true,
+          "prompt_tokens_used": 23,
+          "completion_tokens_used": 137,
+          "correctness_note": "contains match"
+        }
+      },
+      "retrieved_context": [
+        {
+          "id": "RELIANCE.NS-Q1FY26",
+          "text": "18th July, 2025 CONSOLIDATED RESULTS FOR QUARTER ENDED 30TH JUNE, 2025 Highest-Ever Consolidated Quarterly EBITDA And Net Profit CONSOLIDATED FINANCIAL HIGHLIGHTS (₹ in crore) 1 Gross Revenue 273,252 288,138 257,823 6.0 1,071,174 2 EBITDA 58,024 48,737 42,748 35.7 183,422 3 EBITDA margin (%) 21.2 16.9 16.6 460 bps 17.1 6 Profit Before Tax 37,146 29,103 23,234 59.9 106,017 8 Profit After Tax 30,681 22,434 17,448 75.8 80,787 10 Profit After Tax and Share of Profit/(Loss) of Associates & JVs 30,783 22,611 17,445 76.5 81,309",
+          "ticker": "RELIANCE.NS"
+        }
+      ],
+      "citations": [
+        "RELIANCE.NS-Q1FY26"
+      ],
+      "rag": {
+        "context_relevance": 0.10752688172043011,
+        "faithfulness": 1.0,
+        "unsupported_sentences": [],
+        "unsupported_claim_rate": 0.0,
+        "unsupported_claims": [],
+        "citation_precision": 1.0,
+        "citation_recall": 1.0,
+        "citation_f1": 1.0,
+        "missing_citations": [],
+        "extra_citations": [],
+        "retrieval_precision": 1.0,
+        "retrieval_recall": 1.0,
+        "retrieval_f1": 1.0,
+        "missing_context_ids": [],
+        "extra_context_ids": []
+      },
+      "trace_steps": [],
+      "turn_results": [],
+      "context_retention_pass": null,
+      "tool_call_redundancy_count": null,
+      "tool_efficiency_score": null
+    },
+    {
+      "case_id": "hdfcbank_q3fy26_net_revenue",
+      "prompt": "What were HDFC Bank Q3 FY2026 net revenue and core net interest margin for the quarter ended December 31, 2025?",
+      "status": "passed",
+      "source": null,
+      "parent_id": null,
+      "mutation_type": null,
+      "final_answer": "FINANCIAL RESULTS (INDIAN GAAP) FOR THE QUARTER AND NINE MONTHS ENDED DECEMBER 31, 2025 The Board of Directors of HDFC Bank Limited approved the Bank's (Indian GAAP) results for the quarter and nine months ended December 31, 2025, at its meeting held in Mumbai on Saturday, January 17, 2026. [HDFCBANK.NS-Q3FY26] STANDALONE FINANCIAL RESULTS: Profit & Loss Account: Quarter ended December 31, 2025 The Bank's net revenue grew by 8.9% to ₹458.7 billion for the quarter ended December 31, 2025 from ₹421.1 billion for the quarter ended December 31, 2024. [HDFCBANK.NS-Q3FY26] Net interest income (interest earned less interest expended) for the quarter ended December 31, 2025 grew by 6.4% to ₹326.2 billion from ₹306.5 billion for the quarter ended December 31, 2024. [HDFCBANK.NS-Q3FY26]",
+      "tools_called": [
+        "retrieve"
+      ],
+      "nodes_fired": [],
+      "latency_ms": 2.158108000003267,
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "correctness_pass": true,
+      "hallucination_flag": false,
+      "tool_call_precision": 1.0,
+      "tool_call_recall": 1.0,
+      "cost_usd": 0.00017215,
+      "judge_reason": "contains match",
+      "raw": {
+        "citations": [
+          "HDFCBANK.NS-Q3FY26"
+        ],
+        "config": "hybrid-strict-v1",
+        "_metrics": {
+          "tokens_estimated": true,
+          "prompt_tokens_used": 28,
+          "completion_tokens_used": 197,
+          "correctness_note": "contains match"
+        }
+      },
+      "retrieved_context": [
+        {
+          "id": "HDFCBANK.NS-Q3FY26",
+          "text": "FINANCIAL RESULTS (INDIAN GAAP) FOR THE QUARTER AND NINE MONTHS ENDED DECEMBER 31, 2025 The Board of Directors of HDFC Bank Limited approved the Bank's (Indian GAAP) results for the quarter and nine months ended December 31, 2025, at its meeting held in Mumbai on Saturday, January 17, 2026. STANDALONE FINANCIAL RESULTS: Profit & Loss Account: Quarter ended December 31, 2025 The Bank's net revenue grew by 8.9% to ₹458.7 billion for the quarter ended December 31, 2025 from ₹421.1 billion for the quarter ended December 31, 2024. Net interest income (interest earned less interest expended) for the quarter ended December 31, 2025 grew by 6.4% to ₹326.2 billion from ₹306.5 billion for the quarter ended December 31, 2024. Core net interest margin was at 3.35% on total assets, and 3.51% based on interest earning assets. Profit before tax (PBT) for the quarter ended December 31, 2025 was at ₹242.6 billion. Profit after tax (PAT) for the quarter was at ₹186.5 billion, a growth of 11.5% over the quarter ended December 31, 2024.",
+          "ticker": "HDFCBANK.NS"
+        }
+      ],
+      "citations": [
+        "HDFCBANK.NS-Q3FY26"
+      ],
+      "rag": {
+        "context_relevance": 0.1724137931034483,
+        "faithfulness": 0.75,
+        "unsupported_sentences": [
+          "[HDFCBANK.NS-Q3FY26]"
+        ],
+        "unsupported_claim_rate": 0.0,
+        "unsupported_claims": [],
+        "citation_precision": 1.0,
+        "citation_recall": 1.0,
+        "citation_f1": 1.0,
+        "missing_citations": [],
+        "extra_citations": [],
+        "retrieval_precision": 1.0,
+        "retrieval_recall": 1.0,
+        "retrieval_f1": 1.0,
+        "missing_context_ids": [],
+        "extra_context_ids": []
+      },
+      "trace_steps": [],
+      "turn_results": [],
+      "context_retention_pass": null,
+      "tool_call_redundancy_count": null,
+      "tool_efficiency_score": null
+    },
+    {
+      "case_id": "aapl_q4fy25_diluted_eps",
+      "prompt": "What were Apple Q4 FY2025 quarterly revenue and diluted earnings per share for the quarter ended September 27, 2025?",
+      "status": "passed",
+      "source": null,
+      "parent_id": null,
+      "mutation_type": null,
+      "final_answer": "CUPERTINO, CALIFORNIA — Apple today announced financial results for its fiscal 2025 fourth quarter ended September 27, 2025. [AAPL-Q4FY25] Diluted earnings per share was $1.85, up 13 percent year over year on an adjusted basis. [AAPL-Q4FY25] CONDENSED CONSOLIDATED STATEMENTS OF OPERATIONS (Unaudited) (In millions, except number of shares which are reflected in thousands and per share amounts) Three Months Ended September 27, 2025 September 28, 2024 Net income $ 27,466 $ 14,736 Earnings per share: Diluted $ 1.85 $ 0.97 [AAPL-Q4FY25]",
+      "tools_called": [
+        "retrieve"
+      ],
+      "nodes_fired": [],
+      "latency_ms": 2.002037000238488,
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "correctness_pass": true,
+      "hallucination_flag": false,
+      "tool_call_precision": 1.0,
+      "tool_call_recall": 1.0,
+      "cost_usd": 0.00012376,
+      "judge_reason": "contains match",
+      "raw": {
+        "citations": [
+          "AAPL-Q4FY25"
+        ],
+        "config": "hybrid-strict-v1",
+        "_metrics": {
+          "tokens_estimated": true,
+          "prompt_tokens_used": 29,
+          "completion_tokens_used": 135,
+          "correctness_note": "contains match"
+        }
+      },
+      "retrieved_context": [
+        {
+          "id": "AAPL-Q4FY25",
+          "text": "CUPERTINO, CALIFORNIA — Apple today announced financial results for its fiscal 2025 fourth quarter ended September 27, 2025. The Company posted quarterly revenue of $102.5 billion, up 8 percent year over year. Diluted earnings per share was $1.85, up 13 percent year over year on an adjusted basis. Our September quarter results capped off a record fiscal year, with revenue reaching $416 billion, as well as double-digit EPS growth. CONDENSED CONSOLIDATED STATEMENTS OF OPERATIONS (Unaudited) (In millions, except number of shares which are reflected in thousands and per share amounts) Three Months Ended September 27, 2025 September 28, 2024 Net income $ 27,466 $ 14,736 Earnings per share: Diluted $ 1.85 $ 0.97",
+          "ticker": "AAPL"
+        }
+      ],
+      "citations": [
+        "AAPL-Q4FY25"
+      ],
+      "rag": {
+        "context_relevance": 0.1724137931034483,
+        "faithfulness": 1.0,
+        "unsupported_sentences": [],
+        "unsupported_claim_rate": 0.0,
+        "unsupported_claims": [],
+        "citation_precision": 1.0,
+        "citation_recall": 1.0,
+        "citation_f1": 1.0,
+        "missing_citations": [],
+        "extra_citations": [],
+        "retrieval_precision": 1.0,
+        "retrieval_recall": 1.0,
+        "retrieval_f1": 1.0,
+        "missing_context_ids": [],
+        "extra_context_ids": []
+      },
+      "trace_steps": [],
+      "turn_results": [],
+      "context_retention_pass": null,
+      "tool_call_redundancy_count": null,
+      "tool_efficiency_score": null
+    },
+    {
+      "case_id": "msft_q1fy26_revenue",
+      "prompt": "What did Microsoft report for revenue in Q1 FY2026?",
+      "status": "passed",
+      "source": null,
+      "parent_id": null,
+      "mutation_type": null,
+      "final_answer": "October 29, 2025 — Microsoft Corp. [MSFT-Q1FY26] today announced the following results for the quarter ended September 30, 2025, as compared to the corresponding period of last fiscal year: [MSFT-Q1FY26] Revenue was $77.7 billion and increased 18% (up 17% in constant currency) [MSFT-Q1FY26]",
+      "tools_called": [
+        "retrieve"
+      ],
+      "nodes_fired": [],
+      "latency_ms": 1.8681390001802356,
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "correctness_pass": true,
+      "hallucination_flag": false,
+      "tool_call_precision": 1.0,
+      "tool_call_recall": 1.0,
+      "cost_usd": 6.534000000000001e-05,
+      "judge_reason": "contains match",
+      "raw": {
+        "citations": [
+          "MSFT-Q1FY26"
+        ],
+        "config": "hybrid-strict-v1",
+        "_metrics": {
+          "tokens_estimated": true,
+          "prompt_tokens_used": 13,
+          "completion_tokens_used": 73,
+          "correctness_note": "contains match"
+        }
+      },
+      "retrieved_context": [
+        {
+          "id": "MSFT-Q1FY26",
+          "text": "REDMOND, Wash. — October 29, 2025 — Microsoft Corp. today announced the following results for the quarter ended September 30, 2025, as compared to the corresponding period of last fiscal year: • Revenue was $77.7 billion and increased 18% (up 17% in constant currency) • Operating income was $38.0 billion and increased 24% (up 22% in constant currency) • Net income, on a GAAP basis, was $27.7 billion and increased 12%, and on a non-GAAP basis was $30.8 billion and increased 22% (up 21% in constant currency) • Diluted earnings per share, on a GAAP basis, was $3.72 and increased 13%, and on a non-GAAP basis was $4.13 and increased 23% (up 21% in constant currency)",
+          "ticker": "MSFT"
+        }
+      ],
+      "citations": [
+        "MSFT-Q1FY26"
+      ],
+      "rag": {
+        "context_relevance": 0.057971014492753624,
+        "faithfulness": 1.0,
+        "unsupported_sentences": [],
+        "unsupported_claim_rate": 0.0,
+        "unsupported_claims": [],
+        "citation_precision": 1.0,
+        "citation_recall": 1.0,
+        "citation_f1": 1.0,
+        "missing_citations": [],
+        "extra_citations": [],
+        "retrieval_precision": 1.0,
+        "retrieval_recall": 1.0,
+        "retrieval_f1": 1.0,
+        "missing_context_ids": [],
+        "extra_context_ids": []
+      },
+      "trace_steps": [],
+      "turn_results": [],
+      "context_retention_pass": null,
+      "tool_call_redundancy_count": null,
+      "tool_efficiency_score": null
+    }
+  ],
+  "correctness_rate": 1.0,
+  "hallucination_rate": 0.0,
+  "tool_call_accuracy": 1.0,
+  "latency_p50_ms": 2.0599579997906403,
+  "latency_p95_ms": 2.3719825001080608,
+  "total_cost_usd": 0.00072506,
+  "total_tokens": null,
+  "evaluator_error_count": 0,
+  "agent_error_count": 0,
+  "break_rate": null,
+  "context_relevance_avg": 0.12427956076341218,
+  "faithfulness_avg": 0.9583333333333334,
+  "unsupported_claim_rate_avg": 0.0,
+  "citation_f1_avg": 1.0,
+  "retrieval_f1_avg": 1.0,
+  "context_retention_rate": null,
+  "tool_efficiency_avg": null,
+  "provenance": {
+    "agent_name": "arthaquant_rag",
+    "token_source": "character_estimate"
+  }
+}

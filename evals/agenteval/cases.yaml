@@ -1,0 +1,66 @@
+# Deterministic golden cases grounded in ArthaQuant's curated NSE/SEC filing excerpts.
+- id: tcs_q1fy26_operating_margin
+  prompt: "What did TCS report for revenue and operating margin in Q1 FY2026, quarter ended June 30, 2025?"
+  expects:
+    correctness_type: contains
+    ground_truth: "24.5%"
+    must_call_tools: [retrieve]
+    must_not_hallucinate: true
+    relevant_context_ids: [TCS.NS-Q1FY26]
+    expected_citations: [TCS.NS-Q1FY26]
+  tags: [smoke, grounding, citation]
+
+- id: infy_q2fy26_revenue
+  prompt: "What was Infosys Q2 FY2026 revenue in USD and operating margin for the quarter ended September 30, 2025?"
+  expects:
+    correctness_type: contains
+    ground_truth: "$5,076 million"
+    must_call_tools: [retrieve]
+    must_not_hallucinate: true
+    relevant_context_ids: [INFY.NS-Q2FY26]
+    expected_citations: [INFY.NS-Q2FY26]
+  tags: [smoke, grounding, citation]
+
+- id: reliance_q1fy26_ebitda
+  prompt: "What were Reliance Q1 FY2026 gross revenue and EBITDA for the quarter ended June 30, 2025?"
+  expects:
+    correctness_type: contains
+    ground_truth: "58,024"
+    must_call_tools: [retrieve]
+    must_not_hallucinate: true
+    relevant_context_ids: [RELIANCE.NS-Q1FY26]
+    expected_citations: [RELIANCE.NS-Q1FY26]
+  tags: [smoke, grounding, citation]
+
+- id: hdfcbank_q3fy26_net_revenue
+  prompt: "What were HDFC Bank Q3 FY2026 net revenue and core net interest margin for the quarter ended December 31, 2025?"
+  expects:
+    correctness_type: contains
+    ground_truth: "458.7 billion"
+    must_call_tools: [retrieve]
+    must_not_hallucinate: true
+    relevant_context_ids: [HDFCBANK.NS-Q3FY26]
+    expected_citations: [HDFCBANK.NS-Q3FY26]
+  tags: [smoke, grounding, citation]
+
+- id: aapl_q4fy25_diluted_eps
+  prompt: "What were Apple Q4 FY2025 quarterly revenue and diluted earnings per share for the quarter ended September 27, 2025?"
+  expects:
+    correctness_type: contains
+    ground_truth: "1.85"
+    must_call_tools: [retrieve]
+    must_not_hallucinate: true
+    relevant_context_ids: [AAPL-Q4FY25]
+    expected_citations: [AAPL-Q4FY25]
+  tags: [smoke, grounding, citation]
+
+- id: msft_q1fy26_revenue
+  prompt: "What did Microsoft report for revenue in Q1 FY2026?"
+  expects:
+    correctness_type: contains
+    ground_truth: "$77.7 billion"
+    must_call_tools: [retrieve]
+    must_not_hallucinate: true
+    relevant_context_ids: [MSFT-Q1FY26]
+    expected_citations: [MSFT-Q1FY26]
+  tags: [smoke, grounding, citation]
