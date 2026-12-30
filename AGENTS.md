@@ -5,12 +5,13 @@ Zero AI slop. Write the simplest, tightest, idiomatic Python that solves the pro
 ArthaQuant is a Quant Equity, Macro & Earnings Research OS: real NSE/US market data, HMM regimes, GARCH volatility, walk-forward backtest with heavy stats, PyTorch PatchTST + filing text transformer, hybrid citation-grounded RAG, AgentEval harness, KarmaSakshi-style hash-chained audit ledger, FastAPI + DuckDB backend, and Power BI star-schema marts.
 
 ## Environment
-- Repo: C:\Users\nishant\Projects\arthaquant. Windows 11, PowerShell 5.1: chain commands with `;`, never `&&` or `||`.
-- Python: always use `.venv\Scripts\python.exe` (Python 3.13). Installed: numpy, pandas 3, scipy, statsmodels, scikit-learn, arch, hmmlearn, torch (CPU), rank-bm25, duckdb, fastapi, uvicorn, httpx, pydantic, yfinance, pyarrow, pytest, pytest-cov, ruff, mypy.
+- Repo: `/home/nishant/Projects/arthaquant` on Linux. (On Windows, use `.venv\Scripts\python.exe` and PowerShell 5.1 `;` chaining.)
+- Python: always use `.venv/bin/python` (Python 3.13) on Linux. Installed: numpy, pandas 3, scipy, statsmodels, scikit-learn, arch, hmmlearn, torch (CPU), rank-bm25, duckdb, fastapi, uvicorn, httpx, pydantic, yfinance, pyarrow, pytest, pytest-cov, ruff, mypy.
 - Checks before you finish:
-  `.venv\Scripts\python.exe -m ruff check .`
-  `.venv\Scripts\python.exe -m mypy arthaquant`
-  `.venv\Scripts\python.exe -m pytest -q`
+  `.venv/bin/python -m ruff check .`
+  `.venv/bin/python -m mypy arthaquant`
+  `.venv/bin/python -m pytest -q`
+  `.venv/bin/python -m pytest -q tests/v4`
 
 ## Hard rules
 - NEVER run, start, or call Ollama or any local model server.
@@ -34,10 +35,10 @@ Each agent edits ONLY its owned paths. Read any file; never modify another agent
 ## Shared contracts
 - Prices: `data/raw/prices.parquet` in long format with columns `date, ticker, open, high, low, close, adj_close, volume`.
 - Filings corpus: `arthaquant/data/filings.py` exposes the curated real filing excerpts.
-- Power BI marts: `data/bi_marts/` CSVs: dim_ticker, dim_date, fact_backtest_daily, fact_regimes_vol, fact_model_forecasts, fact_rag_evals, fact_audit_ledger.
+- Power BI marts: `data/bi_marts/` CSVs. `SCHEMA.md` documents 17 schemas: 7 legacy, 7 v3 additions and 3 optional v4 tables (`fact_jail_trials`, `fact_wargame`, `fact_ic_calibration`) that the v3 pipeline currently leaves empty.
 
 ## v4 rules
-Linux environment on jolly: use `.venv/bin/python` (Python 3.13) for pytest, ruff, and mypy. Read `docs/ARTHAQUANT_V4_SPEC.md` as the source of truth for all v4 schemas, contracts, and acceptance criteria.
+Linux environment on jolly: use `.venv/bin/python` (Python 3.13) for pytest, ruff, and mypy. Read `docs/ARTHAQUANT_V4_SPEC.md` for the design; its top "Implementation status" note and `README.md` record where the built code differs from the original spec.
 
 1. **New deps allowed: `websockets` only** (for uvicorn WS). ECharts 5.5.1 is vendored at `cockpit/vendor/echarts.min.js` with its sha256 in `cockpit/vendor/SHA256SUMS`. Nothing else.
 2. Files <= 250 lines. Functions <= 50 lines. Classes are allowed **only** as Pydantic models, `@dataclass(frozen=True)` records, or `Protocol`s. No managers, factories, registries-of-registries, or base classes.

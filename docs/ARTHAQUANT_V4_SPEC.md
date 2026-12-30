@@ -6,6 +6,51 @@
 > [!IMPORTANT]
 > **The one idea everything hangs on:** in v4, every number is a pure function of `(as_of, snapshot_hash, artifact_hash)`. Time travel is not a feature bolted on top. It is the foundation that the IC calibration, the Overfit Jail, the war-game and the governance receipts all depend on. If you build Wave 1 badly, nothing after it can be trusted. So Wave 1 is where the rigor goes.
 
+> [!NOTE]
+> **Implementation status (as built at commit `b789359`).** This file is the original
+> design spec; the current README is the operational guide. Differences between this
+> design and the built code:
+>
+> - CLI ingestion supports `ingest --fixtures` only (the committed real 2020-2021 slice
+>   plus the 2008 index slice). Online ingest helpers with injectable `fetch` exist for
+>   market/EDGAR/FRED, but no CLI command calls them. `pit_universe` and `pit_artifacts`
+>   exist in the schema and are not populated by fixture ingest.
+> - `pit/leakage.py` reports five probe families (`truncation`, `future_scale`,
+>   `future_shuffle`, `future_nan`, `execution_timing`) and a separate
+>   `canary_detected` flag. `naive_adjclose_momentum` is a scale-sensitive price-level
+>   momentum on `close_tr` (it catches the split-vintage scale change); it does not read
+>   `adj_close_reference.parquet`. `revision_flips` counts macro observations whose
+>   latest vintage differs from the first; it does not recompute position sign flips.
+> - DSL: `spillover()` is implemented with a causal rolling DY panel;
+>   `regime_prob` uses a causal rolling regime proxy table (`crisis`, `calm`, `normal`),
+>   not a snapshot-refit HMM. `assert_causal_sql`'s allowlist also includes `SQRT` and
+>   `IN`. The optional `ARTHAQUANT_LLM_URL` NL path is tried only when no deterministic
+>   template keyword matches.
+> - War-game: six scenarios are calibrated at runtime with labelled fallback proxies
+>   when a window is absent. The CLI runs scenarios or the killer shock; the CVaR hedge
+>   is exposed through `/api/v4/wargame/hedge`, the Cockpit payload and `demo_w3.py`.
+> - IC: the agent names are `Bull`, `ForensicShortSeller`, `RegimeTail`, `Skeptic`.
+>   The optional narrator is a separate callable sandboxed by `verify_claims`; it is not
+>   part of the CLI/API decision path and no LLM is configured by default. Calibration
+>   is empty until `ic backfill` resolves predictions. `evals/agenteval/cases.yaml`
+>   contains 6 filing RAG smoke cases plus 6 IC verifier/narrator contract cases; the
+>   generic RAG adapter exercises the 6 smoke cases, while the IC contracts are covered
+>   by `tests/v4/test_ic.py` and `tests/v4/test_calibration.py`.
+> - Paper: `approve_exact` requires `confirm == receipt_hash` and re-verifies a clean
+>   git tree, HEAD == receipt `git_sha`, certificate row/body hash/verdict, trial row
+>   and gate values, and snapshot hash recomputation; `agenteval_passed` must be true.
+>   `agenteval_report_sha256` is stored but not re-hashed against a file on disk.
+>   Kill-switches implemented are drawdown, CUSUM alpha decay and staleness; PSI and
+>   spillover de-gross rules from the design are not implemented.
+> - API names follow `arthaquant/api/v4*.py` and `README.md`; the Cockpit time scrubber
+>   covers 2020-01-01 to 2021-12-31 and its WebSocket message types are `scrub`,
+>   `run_audit`, `run_jail`, `run_killer`, `run_wargame`, `run_contagion`, `run_ic`,
+>   `run_paper`. The three v4 BI mart schemas are defined in the exporter but the v3
+>   pipeline does not populate them yet.
+> - Verified counts at `b789359`: `pytest tests/v4` -> 112 passed; `pytest tests
+>   --ignore=tests/v4` -> 145 passed, 1 skipped (Kronos cache absent); `ruff` and `mypy`
+>   clean; `scripts/eval_gate.py` -> PASS.
+
 ---
 
 ## 0. Ruthless edits to your proposed pillars
