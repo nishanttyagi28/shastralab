@@ -4,6 +4,13 @@ All CSVs are UTF-8, comma-separated, with a header row. Dates are ISO `yyyy-mm-d
 timestamps are ISO-8601 UTC. Import every file with **Data > Get data > Text/CSV** and
 confirm `date` is typed as Date.
 
+Current status: the v3 pipeline writes 14 populated CSVs (7 legacy tables + 7 v3
+additions). The exporter also defines three optional v4 mart schemas
+(`fact_jail_trials`, `fact_wargame`, `fact_ic_calibration`); the v3 pipeline does not
+pass data for them, so they are exported empty until supplied programmatically. This
+document mirrors the exporter schema, which is the source of truth when the pipeline
+regenerates it.
+
 ## Tables and keys
 
 | table | grain | primary key | joins to |
@@ -22,6 +29,9 @@ confirm `date` is typed as Date.
 | `fact_cross_asset_corr.csv` | date x pair | `ticker_a`, `ticker_b` | dim_ticker, dim_date |
 | `fact_drift.csv` | date x feature x metric | `date`, `feature`, `metric` | dim_date |
 | `fact_experiments.csv` | run x metric | `run_id`, `metric_name` | - |
+| `fact_jail_trials.csv` | one row per Overfit Jail trial | `trial_id` | - |
+| `fact_wargame.csv` | one row per scenario simulation | `scenario`, `as_of` | - |
+| `fact_ic_calibration.csv` | one row per agent calibration slice | `as_of`, `agent` | - |
 
 Join keys: every fact `ticker` (and `ticker_a` / `ticker_b`) -> `dim_ticker.ticker`;
 every fact `date` -> `dim_date.date`. Crypto rows use `asset_class = "crypto"`,
@@ -57,6 +67,15 @@ every fact `date` -> `dim_date.date`. Crypto rows use `asset_class = "crypto"`,
 - `fact_cross_asset_corr`: trailing 26-week rolling correlations for every ticker pair.
 - `fact_drift`: feature PSI/KS and prediction drift checks with thresholds and alert flags.
 - `fact_experiments`: insert-only experiment store runs joined to the audit ledger hash.
+- `fact_jail_trials`: Overfit Jail verdicts, primary cause and gate summaries
+  (`base_sharpe`, `stress_sharpe`, `n_oos_bars`, `position_changes`); columns also
+  carry `family`, `dsl_text`, `ast_sha256`, `snapshot_hash`, `cert_hash`, `created_at`.
+- `fact_wargame`: War-Game survival/CVaR/liquidation rows per runtime-calibrated scenario
+  with its `provenance` window and data hash (`as_of`, `horizon`, `n_paths`, `seed`,
+  `aum`, `survival`, `survival_ci_low`, `survival_ci_high`, `mc_se`, `cvar95`, `cvar99`,
+  `p_liquidation`, `median_time_to_ruin`, `mean_return`, `nu`).
+- `fact_ic_calibration`: per-agent Brier, log loss, Murphy terms (`reliability`,
+  `resolution`, `uncertainty`), ECE and BSS vs Skeptic (`as_of`, `agent`, `n`).
 
 ## Relationships (Power BI Model view)
 
