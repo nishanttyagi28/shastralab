@@ -10,6 +10,10 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 
+import pandas as pd
+
+from arthaquant.pit.snapshot import Snapshot, bars_tr
+
 WINDOW_MIN = 1
 WINDOW_MAX = 756
 _FRAME = "ROWS BETWEEN {n_1} PRECEDING AND CURRENT ROW"
@@ -87,10 +91,45 @@ OPS: dict[str, OpSpec] = {
     ),
     "spillover": OpSpec(
         "spillover", 0, (),
-        "COALESCE(sp.value, 0.0) from spillover table (stubbed until Wave 3)",
+        "COALESCE(sp.value, 0.0) from information-clock rolling DY spillover table",
     ),
 }
 
+_SPILL_PANEL = ("^NSEI", "^GSPC", "BTC-USD")
+_SPILL_CACHE: dict[str, pd.DataFrame] = {}
+
+
+def _asof_spillover(bars: pd.DataFrame, rolling: pd.DataFrame) -> pd.DataFrame:
+    series = rolling["total"].reset_index()
+    series["close_utc"] = pd.to_datetime(series["close_utc"], utc=True)
+    series = series[["close_utc", "total"]].sort_values("close_utc")
+    left = bars[["ticker", "session_date", "known_at"]].copy()
+    left["known_ts"] = pd.to_datetime(left["known_at"], utc=True)
+    merged = pd.merge_asof(
+        left.sort_values("known_ts"), series, left_on="known_ts",
+        right_on="close_utc", direction="backward",
+    )
+    merged["value"] = merged["total"].fillna(0.0).astype(float)
+    cols = ["ticker", "session_date", "value"]
+    return merged[cols].sort_values(["ticker", "session_date"]).reset_index(drop=True)
+
+
+def spillover_panel(snap: Snapshot) -> pd.DataFrame:
+    """Causal DY spillover per bar. columns: ticker, session_date, value"""
+    cached = _SPILL_CACHE.get(snap.hash)
+    if cached is not None:
+        return cached
+    bars = bars_tr(snap)
+    names = [t for t in _SPILL_PANEL if t in set(bars["ticker"])]
+    out = pd.DataFrame(columns=["ticker", "session_date", "value"])
+    if len(names) >= 2:
+        from arthaquant.contagion import spillover as dy
+
+        rolling = dy.rolling_dy(snap, names, window=60, lags=2)
+        if not rolling.empty:
+            out = _asof_spillover(bars, rolling)
+    _SPILL_CACHE[snap.hash] = out
+    return out
 
 def assert_causal_sql(sql: str) -> str:
     upper = sql.upper()

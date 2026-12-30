@@ -3,8 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>ArthaQuant v4 — Time Machine</title>
+  <title>ArthaQuant v4 — Cockpit</title>
   <link rel="stylesheet" href="/cockpit/style.css">
+  <link rel="modulepreload" href="/cockpit/panels/timetravel.js">
+  <link rel="modulepreload" href="/cockpit/panels/jail.js">
+  <link rel="modulepreload" href="/cockpit/panels/ic_graph.js">
+  <link rel="modulepreload" href="/cockpit/panels/wargame.js">
+  <link rel="modulepreload" href="/cockpit/panels/contagion.js">
+  <link rel="modulepreload" href="/cockpit/panels/receipts.js">
 </head>
 <body>
   <header class="topbar">
@@ -13,6 +19,7 @@
       <span>AS OF <strong id="as-of">—</strong></span>
       <span>SNAPSHOT <strong id="snap-hash" title="">…</strong></span>
       <span id="cert-badge" class="cert">CERT —</span>
+      <span id="event-status" class="status">ready</span>
     </div>
   </header>
   <main>
@@ -21,17 +28,87 @@
       <input id="scrub" type="range" min="0" max="1000" value="1000" step="1">
       <output id="scrub-label">—</output>
     </section>
-    <section id="panel-timetravel" class="panel">
+    <nav class="tabs" role="tablist" aria-label="v4 pillars">
+      <button class="tab active" data-panel="timetravel" type="button">P1 TIME MACHINE</button>
+      <button class="tab" data-panel="jail" type="button">P2 OVERFIT JAIL</button>
+      <button class="tab" data-panel="wargame" type="button">P3 WAR-GAME</button>
+      <button class="tab" data-panel="contagion" type="button">P4 CONTAGION</button>
+      <button class="tab" data-panel="ic" type="button">P5 IC DEBATE</button>
+      <button class="tab" data-panel="receipts" type="button">P6 RECEIPTS</button>
+    </nav>
+    <section id="panel-timetravel" class="panel active">
       <div class="panel-head">
         <h2>Time Machine</h2>
         <span class="hint">hatched = ∅ NOT YET KNOWN · dashed amber = revised later</span>
       </div>
       <div id="price-chart" class="chart"></div>
       <div id="macro-chart" class="chart small"></div>
+      <div class="action-bar">
+        <button id="audit-btn" type="button">AUDIT naive_adjclose_momentum</button>
+        <span id="audit-status">ready</span>
+      </div>
     </section>
-    <section class="audit-bar">
-      <button id="audit-btn" type="button">AUDIT naive_adjclose_momentum</button>
-      <span id="audit-status">ready</span>
+    <section id="panel-jail" class="panel">
+      <div class="panel-head">
+        <h2>Overfit Jail</h2>
+        <span class="hint">causal DSL → 8 gates → PROMOTED or JAILED</span>
+      </div>
+      <div class="action-bar">
+        <textarea id="jail-text" rows="4">universe: AAPL, MSFT, SPY, RELIANCE.NS
+signal: ret(close, 20)
+long: ret(close, 20) > 0
+short: ret(close, 20) < 0
+size: equal
+rebalance: weekly</textarea>
+        <input id="jail-family" type="text" value="cockpit" aria-label="family">
+        <button id="jail-btn" type="button">RUN JAIL</button>
+      </div>
+      <div id="jail-panel" class="panel-body"></div>
+    </section>
+    <section id="panel-wargame" class="panel">
+      <div class="panel-head">
+        <h2>War-Game</h2>
+        <span class="hint">runtime-calibrated scenarios · killer shock · CVaR hedge</span>
+      </div>
+      <div class="action-bar">
+        <label for="wg-loss">LOSS</label>
+        <input id="wg-loss" type="number" min="0.01" max="0.9" step="0.01" value="0.15">
+        <button id="wg-run-btn" type="button">RUN WAR-GAME</button>
+        <button id="wg-killer-btn" type="button">WHAT KILLS THIS BOOK?</button>
+      </div>
+      <div id="wargame-panel" class="panel-body"></div>
+    </section>
+    <section id="panel-contagion" class="panel">
+      <div class="panel-head">
+        <h2>Contagion Radar</h2>
+        <span class="hint">information-clock Diebold–Yilmaz spillover</span>
+      </div>
+      <div class="action-bar">
+        <button id="contagion-btn" type="button">RUN CONTAGION</button>
+      </div>
+      <div id="contagion-panel" class="panel-body"></div>
+    </section>
+    <section id="panel-ic" class="panel">
+      <div class="panel-head">
+        <h2>Calibrated IC</h2>
+        <span class="hint">every claim cites a re-executed SQL hash or filing span</span>
+      </div>
+      <div class="action-bar">
+        <label for="ic-ticker">TICKER</label>
+        <input id="ic-ticker" type="text" value="BTC-USD" aria-label="ticker">
+        <button id="ic-btn" type="button">RUN IC DEBATE</button>
+      </div>
+      <div id="ic-panel" class="panel-body"></div>
+    </section>
+    <section id="panel-receipts" class="panel">
+      <div class="panel-head">
+        <h2>Governance Receipts</h2>
+        <span class="hint">approve-exact receipts · paper book · kill-switches</span>
+      </div>
+      <div class="action-bar">
+        <button id="receipts-btn" type="button">REFRESH BOOK</button>
+      </div>
+      <div id="receipts-panel" class="panel-body"></div>
     </section>
   </main>
   <script src="/cockpit/vendor/echarts.min.js"></script>
