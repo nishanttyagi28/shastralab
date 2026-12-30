@@ -43,6 +43,8 @@ def _run_agenteval_cli() -> bool:
                 "--no-llm-judge",
                 "--no-history",
                 "--quiet",
+                "--tag",
+                "smoke",
             ],
             cwd=ROOT,
             capture_output=True,

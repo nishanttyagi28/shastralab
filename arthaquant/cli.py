@@ -126,6 +126,18 @@ def _demo_w1() -> int:
     return 0
 
 
+def _cmd_demo(args: argparse.Namespace) -> int:
+    if args.wave == "w1":
+        return _demo_w1()
+    from arthaquant import cli_paper, cli_v4
+
+    if args.wave == "w2":
+        return cli_v4.demo_w2()
+    if args.wave == "w3":
+        return cli_v4.demo_w3()
+    return cli_paper.demo_w4()
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="arthaquant")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -144,9 +156,13 @@ def main(argv: list[str] | None = None) -> int:
     audit_p.add_argument("--n-probes", type=int, default=24)
     audit_p.add_argument("--seed", type=int, default=42)
     audit_p.set_defaults(func=_cmd_audit)
+    from arthaquant import cli_paper, cli_v4
+
+    cli_v4.register(sub)
+    cli_paper.register(sub)
     demo_p = sub.add_parser("demo")
-    demo_p.add_argument("wave", choices=["w1"])
-    demo_p.set_defaults(func=lambda _args: _demo_w1())
+    demo_p.add_argument("wave", choices=["w1", "w2", "w3", "w4"])
+    demo_p.set_defaults(func=_cmd_demo)
     args = parser.parse_args(argv)
     return int(args.func(args))
 

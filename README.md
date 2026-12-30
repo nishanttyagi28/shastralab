@@ -52,6 +52,61 @@ A pipeline run prints its own summary and writes verified numbers to
 `data/audit_ledger.sqlite`. This README intentionally does not hardcode live metrics; inspect
 the summary or API from your run.
 
+## ArthaQuant v4 — every pixel has a receipt
+
+v4 adds a bi-temporal PIT store, a causal strategy DSL with an 8-gate Overfit Jail, a
+regime-switching war-game, information-clock contagion spillover, a claim-verified IC
+debate, and governed paper-book receipts. Every v4 number is a pure function of
+`(as_of, snapshot_hash, artifact_hash)`; the audit ledger keeps the hash chain.
+
+```bash
+# build the PIT store from the committed real 2020-2021 fixture slice
+.venv/bin/python -m arthaquant.cli ingest --fixtures
+
+# time machine + leakage prover
+.venv/bin/python -m arthaquant.cli freeze --as-of 2020-03-11T21:00:00+00:00
+.venv/bin/python -m arthaquant.cli audit --signal naive_adjclose_momentum \
+  --as-of-end 2022-01-02T00:00:00+00:00
+.venv/bin/python -m arthaquant.cli audit --signal momentum_20 \
+  --as-of-end 2022-01-02T00:00:00+00:00
+
+# causal DSL + Overfit Jail
+.venv/bin/python -m arthaquant.cli compile "universe: AAPL, MSFT\nsignal: ret(close, 20)\nlong: ret(close, 20) > 0\nsize: equal\nrebalance: weekly"
+.venv/bin/python -m arthaquant.cli jail "universe: AAPL, MSFT\nsignal: ret(close, 1)\nlong: ret(close, 1) < 0\nshort: ret(close, 1) > 0\nsize: equal\nrebalance: daily"
+
+# war-game + spillover
+.venv/bin/python -m arthaquant.cli wargame --weights hrp --aum 1e7
+.venv/bin/python -m arthaquant.cli wargame --killer --loss 0.15
+.venv/bin/python -m arthaquant.cli contagion --window 120
+
+# IC debate, calibration and backfill
+.venv/bin/python -m arthaquant.cli ic --ticker BTC-USD --as-of 2020-03-11T21:00:00+00:00
+.venv/bin/python -m arthaquant.cli ic calibration
+.venv/bin/python -m arthaquant.cli ic backfill --weekly --start 2020-01-03 --end 2020-02-07 --tickers BTC-USD
+
+# paper book
+.venv/bin/python -m arthaquant.cli paper status
+.venv/bin/python -m arthaquant.cli paper tick --as-of 2020-03-11T21:00:00+00:00
+
+# demo scripts
+.venv/bin/python scripts/demo_w1.py
+.venv/bin/python scripts/demo_w2.py
+.venv/bin/python scripts/demo_w3.py
+.venv/bin/python scripts/demo_w4.py
+
+# API + Cockpit (all six panels on one page)
+.venv/bin/python -m uvicorn arthaquant.api.app:create_app --factory --port 8000
+# open http://localhost:8000/cockpit
+```
+
+The v4 REST surface lives under `/api/v4` (PIT snapshot/revisions, leakage audit, DSL
+compile, jail evaluate/trials, war-game run/killer/hedge, contagion spillover, IC
+debate/calibration/backfill, governance propose/approve, paper rebalance/tick/book) and
+`/ws/cockpit` pushes hash-stamped panel messages. The Power BI exporter keeps the 14
+existing marts unchanged and adds `fact_jail_trials`, `fact_wargame` and
+`fact_ic_calibration`. Expect most hypotheses to be JAILED and IC skill over climatology
+to be small; both are computed and reported honestly.
+
 ## Refresh jobs (no daemon)
 
 `refresh.py` takes an atomic lockfile (`O_CREAT | O_EXCL`), exits `2` if another refresh is
@@ -90,7 +145,8 @@ docker compose up --build
 ```
 
 - API: http://localhost:8000 (`/health`, `/docs`)
-- UI: http://localhost:8501
+- Cockpit: http://localhost:8000/cockpit (served by the API; `./cockpit` is mounted read-only)
+- Legacy Streamlit UI: `docker compose --profile legacy up`, then http://localhost:8501
 - `./data` is mounted into the container and `model-cache` is a named volume.
 
 One-time Kronos weights (only network-touching Kronos path):

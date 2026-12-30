@@ -42,7 +42,7 @@ def make_signal_fn(s: Strategy, snap: Snapshot) -> SignalFn:
             if needs_fund:
                 con.register("_fund_df", fund_df)
                 con.execute("CREATE OR REPLACE TEMP VIEW fund AS SELECT * FROM _fund_df")
-            prepare_aux(con, sql)
+            prepare_aux(con, sql, snap)
             frame = con.execute(sql).fetchdf()
         finally:
             con.close()

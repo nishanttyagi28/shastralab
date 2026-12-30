@@ -8,7 +8,7 @@ import duckdb
 import pandas as pd
 
 from arthaquant.dsl import ast as dsl_ast
-from arthaquant.dsl.ops import OPS, REGIMES_SQL, assert_causal_sql
+from arthaquant.dsl.ops import OPS, REGIMES_SQL, assert_causal_sql, spillover_panel
 from arthaquant.pit.snapshot import Snapshot
 
 
@@ -233,16 +233,18 @@ def _frame_to_strategy_df(frame: pd.DataFrame) -> pd.DataFrame:
     return out.sort_values(["session_date", "ticker"]).reset_index(drop=True)
 
 
-def prepare_aux(con: duckdb.DuckDBPyConnection, sql: str) -> None:
+def prepare_aux(con: duckdb.DuckDBPyConnection, sql: str, snap: Snapshot | None = None) -> None:
     if "JOIN regimes" in sql or "FROM regimes" in sql:
         con.execute(REGIMES_SQL)
     if "spillover" in sql.lower():
-        con.execute("CREATE OR REPLACE TEMP TABLE spillover "
-                    "(ticker VARCHAR, session_date DATE, value DOUBLE)")
+        frame = spillover_panel(snap) if snap is not None else pd.DataFrame(
+            columns=["ticker", "session_date", "value"])
+        con.register("_spill_df", frame)
+        con.execute("CREATE OR REPLACE TEMP VIEW spillover AS SELECT * FROM _spill_df")
 
 
 def run_strategy(snap: Snapshot, s: dsl_ast.Strategy) -> pd.DataFrame:
     """columns: session_date, ticker, signal, position (next-session LAG)."""
     sql = compile_sql(s)
-    prepare_aux(snap.con, sql)
+    prepare_aux(snap.con, sql, snap)
     return _frame_to_strategy_df(snap.con.execute(sql).fetchdf())
