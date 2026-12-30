@@ -10,12 +10,12 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
-from arthaquant import config  # noqa: E402
-from arthaquant.cli import ingest_fixtures  # noqa: E402
-from arthaquant.contagion import align, spillover  # noqa: E402
-from arthaquant.pit import snapshot  # noqa: E402
-from arthaquant.quant.portfolio import hrp_weights  # noqa: E402
-from arthaquant.wargame import (  # noqa: E402
+from shastralab import config  # noqa: E402
+from shastralab.cli import ingest_fixtures  # noqa: E402
+from shastralab.contagion import align, spillover  # noqa: E402
+from shastralab.pit import snapshot  # noqa: E402
+from shastralab.quant.portfolio import hrp_weights  # noqa: E402
+from shastralab.wargame import (  # noqa: E402
     aum_sweep, hedge, liquidity, montecarlo, reverse, scenarios,
 )
 AS_OF = datetime(2020, 2, 14, 23, 59, tzinfo=UTC)

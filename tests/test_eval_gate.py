@@ -26,7 +26,7 @@ def test_eval_artifacts_parse() -> None:
     cases = yaml.safe_load((EVALS / "cases.yaml").read_text())
     baseline = json.loads((EVALS / "baseline.json").read_text())
     workflow = yaml.safe_load((ROOT / "docs" / "eval-gate.yml.example").read_text())
-    assert agents["agents"]["arthaquant_rag"]["enabled"] is True
+    assert agents["agents"]["shastralab_rag"]["enabled"] is True
     assert 6 <= len(cases) <= 12
-    assert baseline["adapter"] == "arthaquant_rag"
+    assert baseline["adapter"] == "shastralab_rag"
     assert "eval-gate" in workflow["jobs"]

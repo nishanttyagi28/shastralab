@@ -8,8 +8,8 @@ from pathlib import Path
 
 import pytest
 
-from arthaquant import config
-from arthaquant.cli import ingest_fixtures
+from shastralab import config
+from shastralab.cli import ingest_fixtures
 
 FIXTURE_DIR = Path(__file__).resolve().parents[1] / "fixtures" / "pit"
 
@@ -24,7 +24,7 @@ def _block_network(monkeypatch: pytest.MonkeyPatch) -> None:
 
 @pytest.fixture(scope="session", autouse=True)
 def pit_store(tmp_path_factory: pytest.TempPathFactory) -> Iterator[Path]:
-    root = tmp_path_factory.mktemp("arthaquant_v4")
+    root = tmp_path_factory.mktemp("shastralab_v4")
     pit_path = root / "pit.duckdb"
     ingest_fixtures(pit_path, FIXTURE_DIR)
     old = (config.PIT_PATH, config.V4_DB_PATH, config.LEDGER_PATH)

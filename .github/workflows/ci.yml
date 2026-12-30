@@ -7,7 +7,7 @@ on:
     branches: [main]
 
 env:
-  ARTHA_RAG_BACKEND: cited
+  SHASTRA_RAG_BACKEND: cited
   HF_HUB_OFFLINE: "1"
 
 jobs:
@@ -20,11 +20,11 @@ jobs:
           python-version: "3.13"
       - run: pip install -e ".[eval,dev]"
       - run: ruff check .
-      - run: mypy arthaquant
+      - run: mypy shastralab
       - run: pytest -q
       - run: python scripts/eval_gate.py
       - run: >-
-          python -m agenteval run --agent arthaquant_rag
+          python -m agenteval run --agent shastralab_rag
           --registry evals/agenteval/agents.yaml
           --runs-dir /tmp/agenteval
           --no-llm-judge --no-history --quiet

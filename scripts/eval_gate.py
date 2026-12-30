@@ -10,14 +10,14 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 REGISTRY = ROOT / "evals/agenteval/agents.yaml"
-AGENT = "arthaquant_rag"
+AGENT = "shastralab_rag"
 
 
 def _run_agent_eval() -> dict[str, float]:
-    os.environ.setdefault("ARTHA_RAG_BACKEND", "cited")
+    os.environ.setdefault("SHASTRA_RAG_BACKEND", "cited")
     if str(ROOT) not in sys.path:
         sys.path.insert(0, str(ROOT))
-    from arthaquant.evals.suite import DEFAULT_CONFIGS, AgentEval
+    from shastralab.evals.suite import DEFAULT_CONFIGS, AgentEval
 
     report = AgentEval().run()
     aggregate = report["configs"][DEFAULT_CONFIGS[0].name]["aggregate"]
@@ -29,7 +29,7 @@ def _run_agenteval_cli() -> bool:
         print("agenteval CLI check: SKIP (agenteval or registry unavailable)")
         return True
     base = [sys.executable, "-m", "agenteval"]
-    with tempfile.TemporaryDirectory(prefix="arthaquant-agenteval-") as tmp:
+    with tempfile.TemporaryDirectory(prefix="shastralab-agenteval-") as tmp:
         run = subprocess.run(
             [
                 *base,
@@ -80,7 +80,7 @@ def _run_agenteval_cli() -> bool:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="ArthaQuant AgentEval regression gate")
+    parser = argparse.ArgumentParser(description="ShastraLab AgentEval regression gate")
     parser.add_argument("--min-faithfulness", type=float, default=0.85)
     parser.add_argument("--min-grounding", type=float, default=0.90)
     parser.add_argument("--min-citation-precision", type=float, default=0.85)
@@ -96,7 +96,7 @@ def main(argv: list[str] | None = None) -> int:
         ),
         ("citation_precision", metrics.get("citation_precision", 0.0), args.min_citation_precision),
     ]
-    print("ArthaQuant AgentEval gate")
+    print("ShastraLab AgentEval gate")
     passed = True
     for name, actual, threshold in checks:
         ok = actual >= threshold

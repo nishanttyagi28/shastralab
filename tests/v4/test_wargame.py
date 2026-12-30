@@ -8,9 +8,9 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from arthaquant.contagion import align, spillover
-from arthaquant.pit import snapshot
-from arthaquant.wargame import (
+from shastralab.contagion import align, spillover
+from shastralab.pit import snapshot
+from shastralab.wargame import (
     hedge,
     linalg,
     liquidity,
@@ -108,7 +108,7 @@ def test_survival_ci_shrinks_with_paths(snap: snapshot.Snapshot, book: pd.Series
 
 
 def test_aum_sweep_survival_monotone(snap: snapshot.Snapshot, book: pd.Series) -> None:
-    from arthaquant.wargame import aum_sweep
+    from shastralab.wargame import aum_sweep
 
     scenario = scenarios.Scenario(name="aum_capacity", vol_mult=2.0, force_regime=2)
     frame = aum_sweep(

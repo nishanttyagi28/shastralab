@@ -5,13 +5,13 @@ import time
 from pathlib import Path
 
 from agenteval.adapters.base import AgentAdapter, AgentResponse
-from arthaquant.evals.suite import DEFAULT_CONFIGS, generate_answer
-from arthaquant.rag.cited_adapter import CitedRagRetriever
+from shastralab.evals.suite import DEFAULT_CONFIGS, generate_answer
+from shastralab.rag.cited_adapter import CitedRagRetriever
 
 
-class ArthaQuantAdapter(AgentAdapter):
+class ShastraLabAdapter(AgentAdapter):
     def __init__(self, repo_path: str | Path | None = None, **_: object) -> None:
-        os.environ.setdefault("ARTHA_RAG_BACKEND", "cited")
+        os.environ.setdefault("SHASTRA_RAG_BACKEND", "cited")
         self.retriever = CitedRagRetriever()
         self.config = DEFAULT_CONFIGS[0]
 

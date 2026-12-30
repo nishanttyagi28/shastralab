@@ -2,7 +2,7 @@
   "run_id": "20261229T103356Z_06c2d13_2f717d",
   "timestamp": "2026-12-29T10:33:56.628191+00:00",
   "git_sha": "06c2d13",
-  "adapter": "arthaquant_rag",
+  "adapter": "shastralab_rag",
   "case_results": [
     {
       "case_id": "tcs_q1fy26_operating_margin",
@@ -421,7 +421,7 @@
   "context_retention_rate": null,
   "tool_efficiency_avg": null,
   "provenance": {
-    "agent_name": "arthaquant_rag",
+    "agent_name": "shastralab_rag",
     "token_source": "character_estimate"
   }
 }

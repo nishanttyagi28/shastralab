@@ -11,7 +11,7 @@ RUN apt-get update \
 WORKDIR /app
 
 COPY pyproject.toml README.md ./
-COPY arthaquant ./arthaquant
+COPY shastralab ./shastralab
 COPY scripts ./scripts
 COPY ui ./ui
 COPY bi ./bi
@@ -21,13 +21,13 @@ COPY tests/fixtures/pit ./tests/fixtures/pit
 RUN pip install --no-cache-dir torch --index-url https://download.pytorch.org/whl/cpu \
     && pip install --no-cache-dir ".[kronos,ui]"
 
-RUN useradd --create-home --uid 1000 arthaquant \
+RUN useradd --create-home --uid 1000 shastralab \
     && mkdir -p /models /app/data \
-    && chown -R arthaquant:arthaquant /app /models
-USER arthaquant
+    && chown -R shastralab:shastralab /app /models
+USER shastralab
 
-ENV ARTHAQUANT_MODEL_CACHE=/models \
+ENV SHASTRALAB_MODEL_CACHE=/models \
     HF_HUB_OFFLINE=1
 
 EXPOSE 8000
-CMD ["uvicorn", "arthaquant.api.app:create_app", "--factory", "--host", "0.0.0.0", "--port", "8000"]
+CMD ["uvicorn", "shastralab.api.app:create_app", "--factory", "--host", "0.0.0.0", "--port", "8000"]

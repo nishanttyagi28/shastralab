@@ -11,20 +11,20 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from arthaquant.governance.ledger import AuditLedger
-from arthaquant.governance.monitoring import (
+from shastralab.governance.ledger import AuditLedger
+from shastralab.governance.monitoring import (
     check_eval_drift,
     check_prediction_drift,
     ks_drift_test,
     population_stability_index,
     run_monitoring_report,
 )
-from arthaquant.governance.provenance import (
+from shastralab.governance.provenance import (
     DecisionProvenance,
     get_provenance_chain,
     record_decision,
 )
-from arthaquant.rag.agent import (
+from shastralab.rag.agent import (
     ResearchAgent,
     ResearchReport,
     tool_fetch_forecast,
@@ -32,7 +32,7 @@ from arthaquant.rag.agent import (
     tool_run_backtest,
     tool_search_filings,
 )
-from arthaquant.signals import ProductionSignalConfig, generate_production_signals
+from shastralab.signals import ProductionSignalConfig, generate_production_signals
 
 ROOT = Path(__file__).resolve().parent.parent
 

@@ -1,7 +1,7 @@
 services:
   api:
     build: .
-    command: uvicorn arthaquant.api.app:create_app --factory --host 0.0.0.0 --port 8000
+    command: uvicorn shastralab.api.app:create_app --factory --host 0.0.0.0 --port 8000
     ports: ["8000:8000"]
     volumes:
       - "./data:/app/data"

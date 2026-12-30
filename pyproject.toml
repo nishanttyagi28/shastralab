@@ -1,5 +1,5 @@
 [project]
-name = "arthaquant"
+name = "shastralab"
 version = "0.1.0"
 description = "Quant Equity, Macro & Earnings Research OS"
 requires-python = ">=3.12"
@@ -49,3 +49,10 @@ ignore_missing_imports = true
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-ra"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["shastralab*"]

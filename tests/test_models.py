@@ -7,10 +7,10 @@ import numpy as np
 import pytest
 import torch
 
-from arthaquant.config import SEED
-from arthaquant.data.filings import load_filings
-from arthaquant.data.market import synthetic_prices
-from arthaquant.models import filing_encoder, patch_tst
+from shastralab.config import SEED
+from shastralab.data.filings import load_filings
+from shastralab.data.market import synthetic_prices
+from shastralab.models import filing_encoder, patch_tst
 
 TINY_MODEL = {"patch_len": 4, "stride": 2, "d_model": 16, "n_heads": 2, "d_ff": 32}
 

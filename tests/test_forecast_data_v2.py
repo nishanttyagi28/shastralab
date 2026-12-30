@@ -9,22 +9,22 @@ import pytest
 from pypdf import PdfWriter
 from pypdf.generic import DecodedStreamObject, DictionaryObject, NameObject
 
-from arthaquant.config import SEED
-from arthaquant.data import macro
-from arthaquant.data.feature_store import (
+from shastralab.config import SEED
+from shastralab.data import macro
+from shastralab.data.feature_store import (
     FEATURE_COLUMNS,
     build_features,
     load_feature_set,
     save_feature_set,
 )
-from arthaquant.data.filings import load_filings
-from arthaquant.data.market import synthetic_prices
-from arthaquant.data.pdf_extractor import (
+from shastralab.data.filings import load_filings
+from shastralab.data.market import synthetic_prices
+from shastralab.data.pdf_extractor import (
     extract_filing_metrics,
     extract_from_pdf,
     extract_text_from_pdf,
 )
-from arthaquant.models.ensemble import (
+from shastralab.models.ensemble import (
     MultiHorizonReport,
     QuantileForecast,
     RegimeConditionalEnsemble,

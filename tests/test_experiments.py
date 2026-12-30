@@ -4,14 +4,14 @@ from typing import Any
 import pandas as pd
 import pytest
 
-from arthaquant.governance.experiments import (
+from shastralab.governance.experiments import (
     frame_sha256,
     get_run,
     list_runs,
     log_run,
 )
-from arthaquant.governance.ledger import AuditLedger
-from arthaquant.schemas import ExperimentRun
+from shastralab.governance.ledger import AuditLedger
+from shastralab.schemas import ExperimentRun
 
 
 def _log(path: Path, kind: str = "model_eval", **overrides: Any) -> ExperimentRun:

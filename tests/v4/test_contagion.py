@@ -7,8 +7,8 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from arthaquant.contagion import align, spillover
-from arthaquant.pit import snapshot
+from shastralab.contagion import align, spillover
+from shastralab.pit import snapshot
 
 AS_OF = datetime(2022, 1, 2, tzinfo=UTC)
 

@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from arthaquant.ic import (
+from shastralab.ic import (
     backfill_weekly,
     brier_score,
     brier_skill_score,
@@ -18,7 +18,7 @@ from arthaquant.ic import (
     narrate_report,
     run_debate,
 )
-from arthaquant.pit import snapshot
+from shastralab.pit import snapshot
 
 T_EARLY = datetime(2020, 3, 11, 21, 0, tzinfo=UTC)
 

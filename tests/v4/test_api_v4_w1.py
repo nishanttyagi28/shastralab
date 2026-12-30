@@ -5,8 +5,8 @@ from pathlib import Path
 
 from fastapi.testclient import TestClient
 
-from arthaquant.api.app import create_app
-from arthaquant.pit import snapshot
+from shastralab.api.app import create_app
+from shastralab.pit import snapshot
 
 
 def test_ws_scrub_roundtrip(tmp_path: Path) -> None:

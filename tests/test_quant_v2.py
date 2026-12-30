@@ -4,8 +4,8 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from arthaquant.data.market import synthetic_prices
-from arthaquant.quant import (
+from shastralab.data.market import synthetic_prices
+from shastralab.quant import (
     CostModel,
     backtest_portfolio,
     backtest_positions,

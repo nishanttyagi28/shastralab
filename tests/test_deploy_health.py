@@ -6,7 +6,7 @@ from pathlib import Path
 import yaml
 from fastapi.testclient import TestClient
 
-from arthaquant.api.app import create_app
+from shastralab.api.app import create_app
 
 ROOT = Path(__file__).resolve().parents[1]
 EXISTING_KEYS = {
@@ -45,12 +45,12 @@ def test_health_cors_allows_portfolio_hub(tmp_path: Path) -> None:
 def test_deploy_files_exist_and_parse() -> None:
     render = yaml.safe_load((ROOT / "render.yaml").read_text(encoding="utf-8"))
     service = render["services"][0]
-    assert service["name"] == "arthaquant-api"
+    assert service["name"] == "shastralab-api"
     assert service["runtime"] == "docker"
     assert service["plan"] == "free"
     assert service["healthCheckPath"] == "/health"
     env = {item["key"]: item["value"] for item in service["envVars"]}
-    assert env == {"HF_HUB_OFFLINE": "1", "ARTHA_RAG_BACKEND": "cited"}
+    assert env == {"HF_HUB_OFFLINE": "1", "SHASTRA_RAG_BACKEND": "cited"}
 
     config = tomllib.loads((ROOT / ".streamlit/config.toml").read_text(encoding="utf-8"))
     assert config["server"]["headless"] is True

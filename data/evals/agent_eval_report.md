@@ -1,4 +1,4 @@
-# ArthaQuant AgentEval report
+# ShastraLab AgentEval report
 
 - Generated: 2026-12-29T09:49:00.878313+00:00
 - Corpus chunks: 12

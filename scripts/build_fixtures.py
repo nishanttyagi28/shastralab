@@ -46,7 +46,7 @@ def _get(url: str, headers: dict[str, str] | None = None, timeout: float = 30,
     return resp
 
 def _sec(url: str) -> httpx.Response:
-    return _get(url, {"User-Agent": f"ArthaQuantResearch {SEC_EMAIL}"}, 60, BROWSER_HEADERS)
+    return _get(url, {"User-Agent": f"ShastraLabResearch {SEC_EMAIL}"}, 60, BROWSER_HEADERS)
 
 def _et_to_utc(day: str | date, hour: int, minute: int = 0) -> datetime:
     d = date.fromisoformat(day) if isinstance(day, str) else day

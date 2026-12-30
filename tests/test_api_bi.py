@@ -7,19 +7,19 @@ import pandas as pd
 import pytest
 from fastapi.testclient import TestClient
 
-from arthaquant.api.app import create_app
-from arthaquant.bi_export.exporter import FACT_COLUMNS, MART_FILES
-from arthaquant.config import BI_DIR, PRICES_PATH, TICKERS
-from arthaquant.data.market import synthetic_prices
-from arthaquant.governance.ledger import AuditLedger
-from arthaquant.pipeline import PipelineResult, run_pipeline
+from shastralab.api.app import create_app
+from shastralab.bi_export.exporter import FACT_COLUMNS, MART_FILES
+from shastralab.config import BI_DIR, PRICES_PATH, TICKERS
+from shastralab.data.market import synthetic_prices
+from shastralab.governance.ledger import AuditLedger
+from shastralab.pipeline import PipelineResult, run_pipeline
 
 ISO_DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 
 
 @pytest.fixture(scope="module")
 def pipeline_result(tmp_path_factory: pytest.TempPathFactory) -> PipelineResult:
-    data_dir = tmp_path_factory.mktemp("arthaquant_pipeline")
+    data_dir = tmp_path_factory.mktemp("shastralab_pipeline")
     prices = synthetic_prices(seed=42, n_days=260)
     return run_pipeline(
         data_dir=data_dir,
@@ -125,7 +125,7 @@ def test_committed_real_marts_present() -> None:
     assert BI_DIR.exists()
     for name in MART_FILES:
         path = BI_DIR / f"{name}.csv"
-        assert path.exists(), f"run python -m arthaquant.pipeline to build {path}"
+        assert path.exists(), f"run python -m shastralab.pipeline to build {path}"
         df = pd.read_csv(path)
         assert len(df) > 0, name
     assert (BI_DIR / "SCHEMA.md").exists()

@@ -1,7 +1,7 @@
 # ruff: noqa: E501
-"""Generate bi/ArthaQuant.pbip (TMDL semantic model + PBIR 4-page report) from data/bi_marts/*.csv.
+"""Generate bi/ShastraLab.pbip (TMDL semantic model + PBIR 4-page report) from data/bi_marts/*.csv.
 
-Ids are uuid5 so reruns are stable. Open bi/ArthaQuant.pbip in Power BI Desktop.
+Ids are uuid5 so reruns are stable. Open bi/ShastraLab.pbip in Power BI Desktop.
 """
 import csv
 import json
@@ -12,7 +12,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 BI = ROOT / "bi"
 MARTS = ROOT / "data" / "bi_marts"
-NAME = "ArthaQuant"
+NAME = "ShastraLab"
 NS = uuid.UUID("a47a9a11-3c1e-4f7e-9d2b-5e8c0a7b6d21")
 DATA_FOLDER = str(MARTS)
 
@@ -296,7 +296,7 @@ def build_model():
         shutil.rmtree(d)
     wjson(sm / ".platform", {
         "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
-        "metadata": {"type": "SemanticModel", "displayName": "ArthaQuant Research Dashboard"},
+        "metadata": {"type": "SemanticModel", "displayName": "ShastraLab Research Dashboard"},
         "config": {"version": "2.0", "logicalId": tag("sm")}})
     wjson(sm / "definition.pbism", {
         "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/semanticModel/definitionProperties/1.0.0/schema.json",
@@ -375,9 +375,9 @@ def cat_filter(name, ref, values):
 
 
 TXT, MUTED, CARD, PAGE, LINE, ACCENT = "#111827", "#374151", "#FFFFFF", "#FFFFFF", "#E2E8F0", "#1D4ED8"
-THEME_FILE = "arthaquant-light.json"
+THEME_FILE = "shastralab-light.json"
 THEME = {
-    "name": "ArthaQuant Light",
+    "name": "ShastraLab Light",
     "dataColors": ["#1D4ED8", "#0F766E", "#B45309", "#DC2626", "#4338CA", "#0369A1", "#4D7C0F", "#BE185D"],
     "background": CARD, "foreground": TXT, "tableAccent": ACCENT,
     "good": "#0F766E", "neutral": "#B45309", "bad": "#DC2626",
@@ -452,7 +452,7 @@ def pages():
     out = []
     legend_top = {"legend": [{"properties": {"position": lit("'Top'")}}]}
 
-    p = Page("p01_overview", "Portfolio & Backtest", "ArthaQuant — Portfolio & Research Dashboard · walk-forward backtest, net of 10 bps cost and 5 bps slippage · cards show the portfolio unless a ticker is selected")
+    p = Page("p01_overview", "Portfolio & Backtest", "ShastraLab — Portfolio & Research Dashboard · walk-forward backtest, net of 10 bps cost and 5 bps slippage · cards show the portfolio unless a ticker is selected")
     p.slicer("Ticker", 1420, 12, 230, 64, "dim_ticker.Ticker")
     p.slicer("Year", 1664, 12, 236, 64, "dim_date.Year")
     p.cards(["Total Return", "Sharpe", "Max Drawdown", "CVaR (95%)", "Trades", "Tickers"], y=92)
@@ -516,7 +516,7 @@ def build_report():
     d = rp / "definition"
     wjson(rp / ".platform", {
         "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
-        "metadata": {"type": "Report", "displayName": "ArthaQuant Research Dashboard"},
+        "metadata": {"type": "Report", "displayName": "ShastraLab Research Dashboard"},
         "config": {"version": "2.0", "logicalId": tag("report")}})
     wjson(rp / "definition.pbir", {
         "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definitionProperties/2.0.0/schema.json",

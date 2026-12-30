@@ -1,12 +1,12 @@
 version: 1
 
 agents:
-  arthaquant_rag:
-    display_name: ArthaQuant RAG
+  shastralab_rag:
+    display_name: ShastraLab RAG
     enabled: true
-    adapter: evals.agenteval.adapter:ArthaQuantAdapter
+    adapter: evals.agenteval.adapter:ShastraLabAdapter
     repository:
-      env_var: ARTHAQUANT_PATH
+      env_var: SHASTRALAB_PATH
       default_path: ../..
       required_paths: []
     golden_suite: cases.yaml

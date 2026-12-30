@@ -22,8 +22,8 @@ def params(**items):
     return {k: v for k, v in items.items() if v not in (None, "", "All")}
 def show_error(message):
     st.error(f"API error: {message}")
-st.set_page_config(page_title="ArthaQuant", layout="wide")
-st.title("ArthaQuant Research OS")
+st.set_page_config(page_title="ShastraLab", layout="wide")
+st.title("ShastraLab Research OS")
 asset_choice = st.sidebar.selectbox("Asset class", ["All", "equity", "crypto"])
 ticker = st.sidebar.text_input("Ticker", value="").strip().upper()
 asset_class = None if asset_choice == "All" else asset_choice

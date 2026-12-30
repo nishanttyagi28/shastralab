@@ -6,12 +6,12 @@ import numpy as np
 import pandas as pd
 import pytest
 
-import arthaquant.data.market as market
-from arthaquant.config import TICKERS
-from arthaquant.data.market import COLUMNS, dollar_volume, fetch_prices, synthetic_prices
-from arthaquant.quant.cross_asset import align_returns, rolling_correlation
-from arthaquant.quant.stats import sharpe_ratio
-from arthaquant.quant.volatility import (
+import shastralab.data.market as market
+from shastralab.config import TICKERS
+from shastralab.data.market import COLUMNS, dollar_volume, fetch_prices, synthetic_prices
+from shastralab.quant.cross_asset import align_returns, rolling_correlation
+from shastralab.quant.stats import sharpe_ratio
+from shastralab.quant.volatility import (
     garch_volatility,
     garch_volatility_panel,
     realized_volatility,

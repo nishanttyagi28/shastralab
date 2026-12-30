@@ -1,8 +1,8 @@
 import pandas as pd
 
-from arthaquant.config import ALL_TICKERS, TICKERS
-from arthaquant.data.filings import load_filings
-from arthaquant.data.market import COLUMNS, load_prices, synthetic_prices
+from shastralab.config import ALL_TICKERS, TICKERS
+from shastralab.data.filings import load_filings
+from shastralab.data.market import COLUMNS, load_prices, synthetic_prices
 
 
 def test_load_prices_cache():

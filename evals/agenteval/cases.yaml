@@ -1,4 +1,4 @@
-# Deterministic golden cases grounded in ArthaQuant's curated NSE/SEC filing excerpts.
+# Deterministic golden cases grounded in ShastraLab's curated NSE/SEC filing excerpts.
 - id: tcs_q1fy26_operating_margin
   prompt: "What did TCS report for revenue and operating margin in Q1 FY2026, quarter ended June 30, 2025?"
   expects:

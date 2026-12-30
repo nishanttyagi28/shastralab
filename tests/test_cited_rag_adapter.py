@@ -2,15 +2,15 @@ from __future__ import annotations
 
 import pytest
 
-from arthaquant.evals.suite import DEFAULT_CONFIGS, AgentEval
-from arthaquant.rag.cited_adapter import CitedRagRetriever
-from arthaquant.rag.hybrid import HybridRetriever, default_retriever
+from shastralab.evals.suite import DEFAULT_CONFIGS, AgentEval
+from shastralab.rag.cited_adapter import CitedRagRetriever
+from shastralab.rag.hybrid import HybridRetriever, default_retriever
 
 
 def test_default_retriever_dispatch(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.delenv("ARTHA_RAG_BACKEND", raising=False)
+    monkeypatch.delenv("SHASTRA_RAG_BACKEND", raising=False)
     assert isinstance(default_retriever(), HybridRetriever)
-    monkeypatch.setenv("ARTHA_RAG_BACKEND", "cited")
+    monkeypatch.setenv("SHASTRA_RAG_BACKEND", "cited")
     assert isinstance(default_retriever(), CitedRagRetriever)
 
 

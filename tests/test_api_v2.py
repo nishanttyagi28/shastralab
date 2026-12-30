@@ -8,13 +8,13 @@ import pandas as pd
 import pytest
 from fastapi.testclient import TestClient
 
-import arthaquant.pipeline as pipeline
-import arthaquant.refresh as refresh
-from arthaquant.api.app import create_app
-from arthaquant.config import KRONOS_CUTOFF
-from arthaquant.data.market import synthetic_prices
-from arthaquant.governance.ledger import AuditLedger
-from arthaquant.pipeline import PipelineResult, run_pipeline
+import shastralab.pipeline as pipeline
+import shastralab.refresh as refresh
+from shastralab.api.app import create_app
+from shastralab.config import KRONOS_CUTOFF
+from shastralab.data.market import synthetic_prices
+from shastralab.governance.ledger import AuditLedger
+from shastralab.pipeline import PipelineResult, run_pipeline
 
 ROOT = Path(__file__).resolve().parents[1]
 LEGACY_HEADERS = {
@@ -100,7 +100,7 @@ def _mixed_prices() -> pd.DataFrame:
 
 @pytest.fixture(scope="module")
 def pipeline_result(tmp_path_factory: pytest.TempPathFactory) -> PipelineResult:
-    data_dir = tmp_path_factory.mktemp("arthaquant_v2")
+    data_dir = tmp_path_factory.mktemp("shastralab_v2")
     return run_pipeline(
         data_dir=data_dir,
         prices=_mixed_prices(),
@@ -310,7 +310,7 @@ def test_9_streamlit_ast_and_unreachable_api(
             imports.update(alias.name.split(".")[0] for alias in node.names)
         elif isinstance(node, ast.ImportFrom) and node.module:
             imports.add(node.module.split(".")[0])
-    assert "arthaquant" not in imports
+    assert "shastralab" not in imports
     assert imports <= {"streamlit", "httpx", "pandas", "altair", "os"}
     assert len(source.splitlines()) < 150
     monkeypatch.setenv("API_URL", "http://127.0.0.1:9")
@@ -338,7 +338,7 @@ def test_10_auxiliary_v2_endpoints(client: TestClient) -> None:
     assert drift.status_code == 200
     provenance = client.get("/api/v1/governance/provenance/nope")
     assert provenance.status_code == 404
-    missing = TestClient(create_app(Path("/tmp/arthaquant-no-warehouse")))
+    missing = TestClient(create_app(Path("/tmp/shastralab-no-warehouse")))
     assert missing.get("/api/v1/universe").status_code == 503
     assert missing.get("/api/v1/experiments").status_code == 503
     health = missing.get("/health").json()

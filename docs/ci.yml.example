@@ -14,6 +14,6 @@ jobs:
           python-version: "3.13"
       - run: pip install -e . pytest ruff mypy
       - run: ruff check .
-      - run: mypy arthaquant
+      - run: mypy shastralab
       - run: pytest -q
       - run: python scripts/eval_gate.py --min-faithfulness 0.85 --min-grounding 0.90 --min-citation-precision 0.55

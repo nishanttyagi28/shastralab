@@ -8,9 +8,9 @@ from zoneinfo import ZoneInfo
 import pandas as pd
 import pytest
 
-from arthaquant import config
-from arthaquant.pit import artifacts, snapshot, store
-from arthaquant.pit import calendar as cal
+from shastralab import config
+from shastralab.pit import artifacts, snapshot, store
+from shastralab.pit import calendar as cal
 
 FIXTURES = Path(__file__).resolve().parents[1] / "fixtures" / "pit"
 T_2020_03_11 = datetime(2020, 3, 11, 21, 0, tzinfo=UTC)

@@ -1,4 +1,4 @@
-# ArthaQuant Power BI star schema
+# ShastraLab Power BI star schema
 
 All CSVs are UTF-8, comma-separated, with a header row. Dates are ISO `yyyy-mm-dd`;
 timestamps are ISO-8601 UTC. Import every file with **Data > Get data > Text/CSV** and

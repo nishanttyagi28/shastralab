@@ -6,8 +6,8 @@ from pathlib import Path
 
 import pytest
 
-from arthaquant.governance.ledger import AuditLedger
-from arthaquant.pit import leakage
+from shastralab.governance.ledger import AuditLedger
+from shastralab.pit import leakage
 
 AS_OF_END = datetime(2022, 1, 2, tzinfo=UTC)
 

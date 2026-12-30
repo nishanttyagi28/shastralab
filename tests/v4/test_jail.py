@@ -7,7 +7,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from arthaquant.jail import (
+from shastralab.jail import (
     benchmark_returns,
     evaluate,
     gate_g4,
@@ -15,7 +15,7 @@ from arthaquant.jail import (
     registry,
     whites_reality_check,
 )
-from arthaquant.pit import snapshot
+from shastralab.pit import snapshot
 
 AS_OF_END = datetime(2022, 1, 2, tzinfo=UTC)
 MOMENTUM = """universe: AAPL, MSFT, SPY, RELIANCE.NS

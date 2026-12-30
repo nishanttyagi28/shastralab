@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-from arthaquant.ic import (
+from shastralab.ic import (
     AGENT_NAMES,
     Claim,
     debate_id_for,
@@ -16,8 +16,8 @@ from arthaquant.ic import (
     sql_evidence,
     verify,
 )
-from arthaquant.ic.evidence import evidence_text
-from arthaquant.pit import snapshot
+from shastralab.ic.evidence import evidence_text
+from shastralab.pit import snapshot
 
 T_EARLY = datetime(2020, 3, 11, 21, 0, tzinfo=UTC)
 T_LATE = datetime(2021, 12, 31, 23, 59, tzinfo=UTC)

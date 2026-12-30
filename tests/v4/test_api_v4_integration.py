@@ -6,12 +6,12 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 
-from arthaquant.api.app import create_app
-from arthaquant.hashing import canonical_json, sha256_json
-from arthaquant.jail import registry
-from arthaquant.paper import GitState, ReceiptComponents, receipts
-from arthaquant.pit import leakage, snapshot
-from arthaquant.pit.artifacts import Certificate
+from shastralab.api.app import create_app
+from shastralab.hashing import canonical_json, sha256_json
+from shastralab.jail import registry
+from shastralab.paper import GitState, ReceiptComponents, receipts
+from shastralab.pit import leakage, snapshot
+from shastralab.pit.artifacts import Certificate
 
 AS_OF_END = "2022-01-02T00:00:00+00:00"
 EARLY = "2020-03-11T21:00:00+00:00"

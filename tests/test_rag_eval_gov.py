@@ -7,17 +7,17 @@ from pathlib import Path
 
 import pytest
 
-from arthaquant.data.filings import load_filings
-from arthaquant.evals.suite import (
+from shastralab.data.filings import load_filings
+from shastralab.evals.suite import (
     DEFAULT_CONFIGS,
     AgentEval,
     EvalCase,
     GeneratedAnswer,
     evaluate_answer,
 )
-from arthaquant.governance.ledger import AuditLedger, PolicyViolation
-from arthaquant.rag.grounding import verify_claims
-from arthaquant.rag.hybrid import HybridRetriever, load_chunks
+from shastralab.governance.ledger import AuditLedger, PolicyViolation
+from shastralab.rag.grounding import verify_claims
+from shastralab.rag.hybrid import HybridRetriever, load_chunks
 
 
 @pytest.fixture(scope="module")

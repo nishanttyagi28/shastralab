@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: arthaquant-api
+    name: shastralab-api
     runtime: docker
     plan: free
     dockerfilePath: ./Dockerfile
@@ -8,5 +8,5 @@ services:
     envVars:
       - key: HF_HUB_OFFLINE
         value: "1"
-      - key: ARTHA_RAG_BACKEND
+      - key: SHASTRA_RAG_BACKEND
         value: cited

@@ -1,10 +1,10 @@
-# ArthaQuant
+# ShastraLab
 
-[![CI](https://github.com/nishanttyagi28/arthaquant/actions/workflows/ci.yml/badge.svg)](https://github.com/nishanttyagi28/arthaquant/actions/workflows/ci.yml)
+[![CI](https://github.com/nishanttyagi28/shastralab/actions/workflows/ci.yml/badge.svg)](https://github.com/nishanttyagi28/shastralab/actions/workflows/ci.yml)
 ![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)
 ![Python](https://img.shields.io/badge/Python-3.12%2B-3776AB?logo=python&logoColor=white)
 
-ArthaQuant is a quant equity, macro and earnings research system with two layers. The
+ShastraLab is a quant equity, macro and earnings research system with two layers. The
 v3 research pipeline covers market data, regimes, volatility, forecasts, citation-grounded
 filing RAG, portfolio research, a DuckDB warehouse and Power BI marts. The v4 governance
 layer adds a point-in-time store, an 8-gate Overfit Jail, a war-game simulator, a
@@ -30,7 +30,7 @@ future and revised-later markers.*
 *IC debate graph with Brier leaderboard and ForensicShortSeller SQL drill-down.*
 
 Demo videos (v3 and v4 walkthroughs):
-[GitHub release v4.0.0](https://github.com/nishanttyagi28/arthaquant/releases/tag/v4.0.0).
+[GitHub release v4.0.0](https://github.com/nishanttyagi28/shastralab/releases/tag/v4.0.0).
 
 ## Features
 
@@ -56,10 +56,10 @@ python3 -m venv .venv
 .venv/bin/python -m pip install -e ".[eval,dev]"
 
 # Build the v4 PIT store from the committed real fixture slice.
-.venv/bin/python -m arthaquant.cli ingest --fixtures
+.venv/bin/python -m shastralab.cli ingest --fixtures
 
 # Start FastAPI (v3 REST + v4 REST + WebSocket + Cockpit static files).
-.venv/bin/python -m uvicorn arthaquant.api.app:create_app --factory --port 8000
+.venv/bin/python -m uvicorn shastralab.api.app:create_app --factory --port 8000
 ```
 
 Open http://localhost:8000/cockpit (API docs at `/docs`, health at `/health`). On
@@ -68,7 +68,7 @@ Windows use `.venv\Scripts\python.exe`.
 Optional v3 paths:
 
 ```bash
-.venv/bin/python -m arthaquant.pipeline          # v3 warehouse + Power BI marts
+.venv/bin/python -m shastralab.pipeline          # v3 warehouse + Power BI marts
 .venv/bin/python -m streamlit run ui/streamlit_app.py
 ```
 
@@ -80,7 +80,7 @@ docker compose up --build
 
 The image copies `cockpit/` and `tests/fixtures/pit/`; ingest is not run automatically
 at startup. Build `data/pit.duckdb` on the host, or run
-`docker compose run --rm api python -m arthaquant.cli ingest --fixtures`.
+`docker compose run --rm api python -m shastralab.cli ingest --fixtures`.
 
 ## Offline defaults and outputs
 
@@ -88,7 +88,7 @@ at startup. Build `data/pit.duckdb` on the host, or run
 CLI online ingest helpers accept an injectable `fetch` but are not wired to CLI flags.
 Without an LLM configuration, NL→DSL uses deterministic regex templates and the IC uses
 its deterministic agents; the optional narrator must pass the same numeric verification.
-The v3 pipeline writes `data/arthaquant.duckdb`, `data/bi_marts/*.csv`,
+The v3 pipeline writes `data/shastralab.duckdb`, `data/bi_marts/*.csv`,
 `data/experiments.sqlite` and `data/audit_ledger.sqlite`. Expect most ideas to be
 `JAILED` on the small fixture slice, IC calibration to stay empty until `ic backfill`,
 and the three v4 BI mart CSVs to be written empty unless populated programmatically.
@@ -97,12 +97,12 @@ and the three v4 BI mart CSVs to be written empty unless populated programmatica
 
 ```bash
 .venv/bin/python -m ruff check .
-.venv/bin/python -m mypy arthaquant
+.venv/bin/python -m mypy shastralab
 .venv/bin/python -m pytest -q tests/v4
 .venv/bin/python -m pytest -q tests --ignore=tests/v4
 ```
 
-Verified on this machine: `ruff check .` clean, `mypy arthaquant` clean, 112 v4 tests
+Verified on this machine: `ruff check .` clean, `mypy shastralab` clean, 112 v4 tests
 passed, 145 v3 tests passed and 1 skipped (optional Kronos model cache absent). Total:
 257 passed, 1 skipped.
 
@@ -110,7 +110,7 @@ AgentEval gate and default CLI check:
 
 ```bash
 .venv/bin/python scripts/eval_gate.py
-.venv/bin/python -m agenteval run --agent arthaquant_rag \
+.venv/bin/python -m agenteval run --agent shastralab_rag \
   --registry evals/agenteval/agents.yaml \
   --runs-dir /tmp/agenteval \
   --no-llm-judge --no-history --quiet
@@ -121,8 +121,8 @@ AgentEval gate and default CLI check:
 - [CLI, API and reference](docs/CLI_AND_API.md): CLI commands, REST endpoints, v4
   pillar details, architecture diagram, Docker, refresh jobs, deployment, warehouse and
   marts, eval notes.
-- [v4 architecture and implementation spec](docs/ARTHAQUANT_V4_SPEC.md)
-- [Causal strategy DSL grammar](arthaquant/dsl/GRAMMAR.md)
+- [v4 architecture and implementation spec](docs/SHASTRALAB_V4_SPEC.md)
+- [Causal strategy DSL grammar](shastralab/dsl/GRAMMAR.md)
 - [AgentEval gate notes](evals/agenteval/README.md)
 - [Power BI star-schema reference](data/bi_marts/SCHEMA.md)
 

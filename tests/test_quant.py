@@ -4,17 +4,17 @@ import pytest
 from hmmlearn.hmm import GaussianHMM
 from scipy import stats as sps
 
-from arthaquant.config import TICKERS
-from arthaquant.data.market import load_prices, synthetic_prices
-from arthaquant.quant import regimes, stats
-from arthaquant.quant.backtest import (
+from shastralab.config import TICKERS
+from shastralab.data.market import load_prices, synthetic_prices
+from shastralab.quant import regimes, stats
+from shastralab.quant.backtest import (
     backtest_positions,
     momentum_signal,
     run_backtest,
     walk_forward_positions,
 )
-from arthaquant.quant.regimes import REGIME_NAMES, detect_regimes, detect_regimes_panel
-from arthaquant.quant.stats import (
+from shastralab.quant.regimes import REGIME_NAMES, detect_regimes, detect_regimes_panel
+from shastralab.quant.stats import (
     adf_test,
     cointegration_test,
     cornish_fisher_cvar,
@@ -29,7 +29,7 @@ from arthaquant.quant.stats import (
     sortino_ratio,
     stationary_bootstrap_sharpe_ci,
 )
-from arthaquant.quant.volatility import (
+from shastralab.quant.volatility import (
     garch_volatility,
     garch_volatility_panel,
     realized_volatility,

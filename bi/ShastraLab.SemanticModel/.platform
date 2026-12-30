@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "ShastraLab Research Dashboard"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "d4bd672b-d07a-5834-b876-60d1a97d5877"
+  }
+}

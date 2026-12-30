@@ -11,13 +11,13 @@ ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from arthaquant import config  # noqa: E402
-from arthaquant.cli import ingest_fixtures  # noqa: E402
-from arthaquant.dsl import compile_sql, parse  # noqa: E402
-from arthaquant.hashing import sha256_json  # noqa: E402
-from arthaquant.jail import evaluate, gate_g4, registry  # noqa: E402
-from arthaquant.pit import snapshot  # noqa: E402
-from arthaquant.quant.stats import deflated_sharpe_ratio  # noqa: E402
+from shastralab import config  # noqa: E402
+from shastralab.cli import ingest_fixtures  # noqa: E402
+from shastralab.dsl import compile_sql, parse  # noqa: E402
+from shastralab.hashing import sha256_json  # noqa: E402
+from shastralab.jail import evaluate, gate_g4, registry  # noqa: E402
+from shastralab.pit import snapshot  # noqa: E402
+from shastralab.quant.stats import deflated_sharpe_ratio  # noqa: E402
 
 HYPOTHESES = [
     ("momentum_20", """universe: AAPL, MSFT, SPY, RELIANCE.NS

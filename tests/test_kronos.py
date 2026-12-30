@@ -5,9 +5,9 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from arthaquant.config import KRONOS_CUTOFF
-from arthaquant.models import kronos
-from arthaquant.models.kronos import (
+from shastralab.config import KRONOS_CUTOFF
+from shastralab.models import kronos
+from shastralab.models.kronos import (
     KronosUnavailable,
     benchmark_table,
     future_timestamps,

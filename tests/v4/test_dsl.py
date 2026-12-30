@@ -6,7 +6,7 @@ from datetime import UTC, datetime
 import pandas as pd
 import pytest
 
-from arthaquant.dsl import (
+from shastralab.dsl import (
     OPS,
     TEMPLATES,
     NLUnmatched,
@@ -19,8 +19,8 @@ from arthaquant.dsl import (
     run_strategy,
     unparse,
 )
-from arthaquant.dsl import nl as nl_mod
-from arthaquant.pit import leakage, snapshot
+from shastralab.dsl import nl as nl_mod
+from shastralab.pit import leakage, snapshot
 
 AS_OF_END = datetime(2022, 1, 2, tzinfo=UTC)
 UNIVERSE = "AAPL"
@@ -212,7 +212,7 @@ def test_nl_optional_llm_retries_and_validates(monkeypatch: pytest.MonkeyPatch) 
         calls.append(url)
         return "not dsl at all" if len(calls) < 3 else valid
 
-    monkeypatch.setenv("ARTHAQUANT_LLM_URL", "http://localhost:9999/v1")
+    monkeypatch.setenv("SHASTRALAB_LLM_URL", "http://localhost:9999/v1")
     monkeypatch.setattr(nl_mod, "_call_llm", fake_llm)
     out = nl_to_dsl("zebra quokka platypus")
     assert len(calls) == 3

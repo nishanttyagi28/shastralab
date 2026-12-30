@@ -5,11 +5,11 @@ from pathlib import Path
 
 import pytest
 
-from arthaquant import config
-from arthaquant.governance.ledger import AuditLedger, PolicyViolation
-from arthaquant.hashing import canonical_json, sha256_json
-from arthaquant.jail import registry
-from arthaquant.paper import (
+from shastralab import config
+from shastralab.governance.ledger import AuditLedger, PolicyViolation
+from shastralab.hashing import canonical_json, sha256_json
+from shastralab.jail import registry
+from shastralab.paper import (
     GitState,
     ReceiptComponents,
     book,
@@ -17,8 +17,8 @@ from arthaquant.paper import (
     killswitch,
     receipts,
 )
-from arthaquant.pit import leakage, snapshot
-from arthaquant.pit.artifacts import Certificate
+from shastralab.pit import leakage, snapshot
+from shastralab.pit.artifacts import Certificate
 
 AS_OF_END = datetime(2022, 1, 2, tzinfo=UTC)
 DECIDE = datetime(2020, 3, 10, 21, 0, tzinfo=UTC)
