@@ -29,7 +29,7 @@ CHUNK_FILINGS = (("AAPL", "0000320193", "0000320193-20-000062"),
 VINTAGES = {s: [f"{y}-{m:02d}-{d}" for y in (2020, 2021) for m in range(1, 13)]
             for s, d in (("PAYEMS", "08"), ("CPIAUCSL", "15"))}
 ET = ZoneInfo("America/New_York")
-NOTES: list[str] = []
+NOTES = ["PAYEMS/CPIAUCSL: ALFRED monthly vintages day 8/15, 08:30 ET (>= BLS release)"]
 BROWSER_HEADERS = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
                    "(KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36", "Accept": "text/html",
                    "sec-ch-ua": '"Chromium";v="124"', "Sec-Fetch-Site": "none", "From": SEC_EMAIL}

@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-30T19:06:19.471169+00:00",
+  "generated_at": "2026-12-30T19:15:27.435045+00:00",
   "files": {
     "market_bars.parquet": {
       "sha256": "78e893cd976705666e46bfd1162d26bb1d45752507db093f808837a74858391c",
@@ -23,29 +23,29 @@
       ]
     },
     "adj_close_reference.parquet": {
-      "sha256": "aa5af9820b75788b962fc6c7dcba3cca7ce04dded1c3eb7e39be087396c0f12a",
+      "sha256": "cb89c76a9543d06bfea87a0cfc10f9e22254703833ec679198267adefe70637c",
       "rows": 6980,
       "source_urls": [
         "https://query1.finance.yahoo.com/v8/finance/chart/{ticker} (yfinance)"
       ]
     },
     "binance_klines.parquet": {
-      "sha256": "16477f5223d8e5269f43e0cf6dc6ec3c0051453de6d8d58623648c261f56475b",
-      "rows": 1464,
+      "sha256": "bd73409937e38ecff4ee230370b21d4e510cbbdc1663c9b5e46ceca317d124c1",
+      "rows": 1462,
       "source_urls": [
         "https://api.binance.com/api/v3/klines"
       ]
     },
     "edgar_facts.parquet": {
-      "sha256": "b957358c2fb9aecade0fba446d4e24042f004cb01c95dc3b7c8728a5b627325c",
-      "rows": 325,
+      "sha256": "1228384d03a0e35198e0ab04747b150bcb7e9806bebab2b7dd333ca13d0c1a53",
+      "rows": 261,
       "source_urls": [
         "https://data.sec.gov/api/xbrl/companyfacts/",
         "https://data.sec.gov/submissions/"
       ]
     },
     "filing_chunks.parquet": {
-      "sha256": "a96073b88b190c00a742f643ad15ea4aa3b508671d39e9b3e17fa57c761390a2",
+      "sha256": "51f1b1f28af4d05eb21da54e28ab7f456898326a67278c434ccfa6f6dcd8642d",
       "rows": 12,
       "source_urls": [
         "https://www.sec.gov/Archives/edgar/"
@@ -61,7 +61,7 @@
     }
   },
   "notes": [
-    "PAYEMS/CPIAUCSL use ALFRED vintages sampled on day 8/15 (>= BLS release), real values",
+    "PAYEMS/CPIAUCSL: ALFRED monthly vintages day 8/15, 08:30 ET (>= BLS release)",
     "SEC UA blocked from this IP; retried with browser UA + From header"
   ]
 }
