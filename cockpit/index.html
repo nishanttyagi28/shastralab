@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ArthaQuant v4 — Time Machine</title>
+  <link rel="stylesheet" href="/cockpit/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">ARTHAQUANT <span>v4</span></div>
+    <div class="meta">
+      <span>AS OF <strong id="as-of">—</strong></span>
+      <span>SNAPSHOT <strong id="snap-hash" title="">…</strong></span>
+      <span id="cert-badge" class="cert">CERT —</span>
+    </div>
+  </header>
+  <main>
+    <section class="scrubber">
+      <label for="scrub">TIME TRAVEL</label>
+      <input id="scrub" type="range" min="0" max="1000" value="1000" step="1">
+      <output id="scrub-label">—</output>
+    </section>
+    <section id="panel-timetravel" class="panel">
+      <div class="panel-head">
+        <h2>Time Machine</h2>
+        <span class="hint">hatched = ∅ NOT YET KNOWN · dashed amber = revised later</span>
+      </div>
+      <div id="price-chart" class="chart"></div>
+      <div id="macro-chart" class="chart small"></div>
+    </section>
+    <section class="audit-bar">
+      <button id="audit-btn" type="button">AUDIT naive_adjclose_momentum</button>
+      <span id="audit-status">ready</span>
+    </section>
+  </main>
+  <script src="/cockpit/vendor/echarts.min.js"></script>
+  <script type="module" src="/cockpit/app.js"></script>
+</body>
+</html>

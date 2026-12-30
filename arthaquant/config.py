@@ -37,3 +37,37 @@ KRONOS_MODEL = ("NeoQuasar/Kronos-small", "901c26c1332695a2a8f243eb2f37243a37bea
 KRONOS_TOKENIZER = ("NeoQuasar/Kronos-Tokenizer-base", "0e0117387f39004a9016484a186a908917e22426")
 # day after last HF weight update; Kronos never scored before this
 KRONOS_CUTOFF = date(2025, 9, 10)
+
+# v4 PIT store and governance
+PIT_PATH = DATA_DIR / "pit.duckdb"
+V4_DB_PATH = DATA_DIR / "v4.sqlite"
+LEDGER_PATH = DATA_DIR / "audit_ledger.sqlite"
+SESSION_OPEN = {"NSE": (9, 15), "US": (9, 30)}
+SESSION_CLOSE = {"NSE": (15, 30), "US": (16, 0)}
+INDEX_SERIES = ["^NSEI", "^GSPC", "^VIX", "^INDIAVIX"]
+FRED_SERIES = ["DGS10", "VIXCLS", "PAYEMS", "CPIAUCSL"]
+PUBLICATION_LAG = {"CPIAUCSL": 45, "PAYEMS": 35, "GDP": 60, "DGS10": 1, "VIXCLS": 1}
+
+# Overfit Jail thresholds
+JAIL_MIN_OOS_BARS = 500
+JAIL_MIN_POSITION_CHANGES = 30
+JAIL_MIN_MEDIAN_SHARPE = 0.0
+JAIL_MIN_POSITIVE_PATH_FRAC = 0.60
+JAIL_MAX_PBO = 0.30
+JAIL_MIN_DSR = 0.95
+JAIL_MAX_RC_P = 0.05
+JAIL_COST_STRESS_MULT = 3.0
+JAIL_MAX_PARAM_VARIANTS = 32
+JAIL_MIN_PARAM_STABLE_FRAC = 0.70
+JAIL_THRESHOLDS = {
+    "min_oos_bars": JAIL_MIN_OOS_BARS,
+    "min_position_changes": JAIL_MIN_POSITION_CHANGES,
+    "min_median_sharpe": JAIL_MIN_MEDIAN_SHARPE,
+    "min_positive_path_frac": JAIL_MIN_POSITIVE_PATH_FRAC,
+    "max_pbo": JAIL_MAX_PBO,
+    "min_dsr": JAIL_MIN_DSR,
+    "max_rc_p": JAIL_MAX_RC_P,
+    "cost_stress_mult": JAIL_COST_STRESS_MULT,
+    "max_param_variants": JAIL_MAX_PARAM_VARIANTS,
+    "min_param_stable_frac": JAIL_MIN_PARAM_STABLE_FRAC,
+}

@@ -12,9 +12,11 @@ import numpy as np
 import pandas as pd
 from fastapi import Depends, FastAPI, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from arthaquant.config import ALL_TICKERS, DATA_DIR
+from arthaquant.api import v4
+from arthaquant.config import ALL_TICKERS, DATA_DIR, ROOT
 from arthaquant.config import asset_class as ticker_asset_class
 from arthaquant.evals.suite import AgentConfig, generate_answer
 from arthaquant.governance import experiments
@@ -712,6 +714,11 @@ def create_app(data_dir: Path | str | None = None) -> FastAPI:
             ],
         )
 
+    app.include_router(v4.router)
+    app.include_router(v4.ws_router)
+    cockpit_dir = ROOT / "cockpit"
+    if cockpit_dir.exists():
+        app.mount("/cockpit", StaticFiles(directory=str(cockpit_dir), html=True), name="cockpit")
     return app
 
 
