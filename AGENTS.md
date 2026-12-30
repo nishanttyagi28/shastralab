@@ -35,3 +35,16 @@ Each agent edits ONLY its owned paths. Read any file; never modify another agent
 - Prices: `data/raw/prices.parquet` in long format with columns `date, ticker, open, high, low, close, adj_close, volume`.
 - Filings corpus: `arthaquant/data/filings.py` exposes the curated real filing excerpts.
 - Power BI marts: `data/bi_marts/` CSVs: dim_ticker, dim_date, fact_backtest_daily, fact_regimes_vol, fact_model_forecasts, fact_rag_evals, fact_audit_ledger.
+
+## v4 rules
+Linux environment on jolly: use `.venv/bin/python` (Python 3.13) for pytest, ruff, and mypy. Read `docs/ARTHAQUANT_V4_SPEC.md` as the source of truth for all v4 schemas, contracts, and acceptance criteria.
+
+1. **New deps allowed: `websockets` only** (for uvicorn WS). ECharts 5.5.1 is vendored at `cockpit/vendor/echarts.min.js` with its sha256 in `cockpit/vendor/SHA256SUMS`. Nothing else.
+2. Files <= 250 lines. Functions <= 50 lines. Classes are allowed **only** as Pydantic models, `@dataclass(frozen=True)` records, or `Protocol`s. No managers, factories, registries-of-registries, or base classes.
+3. Every public function is fully typed. `.venv/bin/python -m mypy arthaquant` and `.venv/bin/python -m ruff check .` must stay clean. Use `pd.DataFrame` column contracts in docstrings (`columns: ts, ticker, value`).
+4. **No network in tests.** `tests/v4/conftest.py` installs an autouse fixture that makes `socket.socket.connect` raise. Ingest functions take an injectable `fetch: Callable[[str], bytes]`.
+5. Only `pit/snapshot.py` touches `data/pit.duckdb` for reads. Every analytic function takes `snap: Snapshot` as its first argument. That is how we enforce PIT.
+6. Never print or invent a metric. Demo scripts print computed values only.
+7. Time: always `datetime` in UTC with tzinfo. A naive datetime is a `ValueError`.
+8. Hashing: `canonical_json(obj) = json.dumps(obj, sort_keys=True, separators=(",",":"), default=str)`. Floats are rounded to 10 significant digits before hashing. Frames are hashed with v3 `_frame_hash`.
+9. Tests run on `tests/fixtures/pit/*.parquet` (real data slice). v4 test suite budget: **<= 60 s** total on a laptop.
