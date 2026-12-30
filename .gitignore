@@ -18,3 +18,5 @@ evals/agenteval/runs/
 docs/demo/
 
 .opencode/
+opencode.json
+AGENTS.md

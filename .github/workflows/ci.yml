@@ -1,0 +1,30 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+env:
+  ARTHA_RAG_BACKEND: cited
+  HF_HUB_OFFLINE: "1"
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install -e ".[eval,dev]"
+      - run: ruff check .
+      - run: mypy arthaquant
+      - run: pytest -q
+      - run: python scripts/eval_gate.py
+      - run: >-
+          python -m agenteval run --agent arthaquant_rag
+          --registry evals/agenteval/agents.yaml
+          --runs-dir /tmp/agenteval
+          --no-llm-judge --no-history --quiet

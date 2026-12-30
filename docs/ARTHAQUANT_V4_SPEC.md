@@ -33,9 +33,10 @@
 >   The optional narrator is a separate callable sandboxed by `verify_claims`; it is not
 >   part of the CLI/API decision path and no LLM is configured by default. Calibration
 >   is empty until `ic backfill` resolves predictions. `evals/agenteval/cases.yaml`
->   contains 6 filing RAG smoke cases plus 6 IC verifier/narrator contract cases; the
->   generic RAG adapter exercises the 6 smoke cases, while the IC contracts are covered
->   by `tests/v4/test_ic.py` and `tests/v4/test_calibration.py`.
+>   contains the 6 filing RAG smoke cases, and `evals/agenteval/v4_ic_cases.yaml`
+>   contains the 6 IC verifier/narrator contract cases; the generic RAG adapter
+>   exercises the 6 smoke cases, while the IC contracts are covered by
+>   `tests/v4/test_ic.py` and `tests/v4/test_calibration.py`.
 > - Paper: `approve_exact` requires `confirm == receipt_hash` and re-verifies a clean
 >   git tree, HEAD == receipt `git_sha`, certificate row/body hash/verdict, trial row
 >   and gate values, and snapshot hash recomputation; `agenteval_passed` must be true.

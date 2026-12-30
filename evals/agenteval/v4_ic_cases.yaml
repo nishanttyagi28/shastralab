@@ -1,0 +1,55 @@
+# v4 IC verifier cases: deterministic claim-evidence verification contracts.
+- id: ic_uncited_claim_rejected
+  prompt: "A committee claim arrives with no SQL hash or filing span; what verdict does the IC verifier return?"
+  expects:
+    correctness_type: contains
+    ground_truth: "UNCITED"
+    must_call_tools: [verify_claim]
+    must_not_hallucinate: true
+  tags: [ic, ic_verifier, verifier]
+
+- id: ic_sql_hash_tamper_rejected
+  prompt: "A claim cites a SQL query whose stored query hash no longer matches the SQL text; what verdict is returned?"
+  expects:
+    correctness_type: contains
+    ground_truth: "SQL_HASH_TAMPER"
+    must_call_tools: [verify_claim]
+    must_not_hallucinate: true
+  tags: [ic, ic_verifier, verifier]
+
+- id: ic_number_not_in_sql_result_rejected
+  prompt: "A claim states a number that is absent from the re-executed SQL result; what verdict is returned?"
+  expects:
+    correctness_type: contains
+    ground_truth: "NUMBER_NOT_IN_RESULT"
+    must_call_tools: [verify_claim]
+    must_not_hallucinate: true
+  tags: [ic, ic_verifier, verifier]
+
+- id: ic_future_doc_span_rejected
+  prompt: "A claim cites a filing chunk whose known_at is after the snapshot as_of; what verdict is returned?"
+  expects:
+    correctness_type: contains
+    ground_truth: "FUTURE_DOC_SPAN"
+    must_call_tools: [verify_claim]
+    must_not_hallucinate: true
+    relevant_context_ids: [AAPL-0000320193-20-000096-00]
+  tags: [ic, ic_verifier, verifier]
+
+- id: ic_valid_sql_evidence_accepted
+  prompt: "A claim carries an ordered SQL query, matching query and result hashes, and only numbers present in the result; is it verified?"
+  expects:
+    correctness_type: contains
+    ground_truth: "verified"
+    must_call_tools: [verify_claim]
+    must_not_hallucinate: true
+  tags: [ic, ic_verifier, verifier]
+
+- id: ic_narrator_number_dropped
+  prompt: "An optional narrator emits a sentence containing a number unsupported by the verified evidence; what happens to that sentence?"
+  expects:
+    correctness_type: contains
+    ground_truth: "dropped"
+    must_call_tools: [verify_claim]
+    must_not_hallucinate: true
+  tags: [ic, ic_verifier, narrator]

@@ -15,6 +15,8 @@ COPY arthaquant ./arthaquant
 COPY scripts ./scripts
 COPY ui ./ui
 COPY bi ./bi
+COPY cockpit ./cockpit
+COPY tests/fixtures/pit ./tests/fixtures/pit
 
 RUN pip install --no-cache-dir torch --index-url https://download.pytorch.org/whl/cpu \
     && pip install --no-cache-dir ".[kronos,ui]"
