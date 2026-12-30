@@ -28,6 +28,10 @@ the same numeric grounding check.
 
 78-second 1080p walkthrough of live FastAPI `/docs` + `/health`, all four Streamlit tabs (Forecasts, Portfolio & CPCV, Research agent with citations and tool trace, Governance), and the live `eval_gate.py` (`1.00`) + `pytest` (`145 passed`) run: [Watch / download `docs/demo/arthaquant_v3_demo.mp4`](docs/demo/arthaquant_v3_demo.mp4).
 
+## Demo Video (v4)
+
+97-second 1080p live walkthrough of the v4 Cockpit at `/cockpit`: the P1 Time Machine scrubber with the hatched "NOT YET KNOWN" future and the leakage audit, P2 Overfit Jail gate table, P3 War-Game survival/CVaR scenarios and killer shock, P4 Contagion spillover heatmap, P5 calibrated IC debate graph with claim evidence and calibration leaderboard, and P6 governance receipts and paper book: [Watch / download `docs/demo/arthaquant_v4_demo.mp4`](docs/demo/arthaquant_v4_demo.mp4).
+
 ## Documentation map
 
 - [v4 architecture and implementation spec](docs/ARTHAQUANT_V4_SPEC.md)
