@@ -17,6 +17,8 @@ from shastralab.quant.cpcv import (
     cpcv_splits,
     holm_bonferroni,
 )
+from shastralab.quant.event_backtest import EventBacktestResult, run_event_backtest
+from shastralab.quant.execution import ExecutionConfig
 from shastralab.quant.portfolio import (
     NeutralConfig,
     NeutralResult,
@@ -57,6 +59,11 @@ from shastralab.quant.volatility import (
     garch_volatility_panel,
     realized_volatility,
 )
+from shastralab.quant.walkforward import (
+    WalkForwardResult,
+    walk_forward_evaluate,
+    walk_forward_splits,
+)
 
 __all__ = [
     "ADFResult",
@@ -64,11 +71,14 @@ __all__ = [
     "CPCVResult",
     "CointegrationResult",
     "CostModel",
+    "EventBacktestResult",
+    "ExecutionConfig",
     "NeutralConfig",
     "NeutralResult",
     "PortfolioBacktestResult",
     "REGIME_NAMES",
     "StrategyComparison",
+    "WalkForwardResult",
     "adf_test",
     "backtest_portfolio",
     "backtest_positions",
@@ -99,9 +109,12 @@ __all__ = [
     "regime_probs",
     "risk_parity_weights",
     "run_backtest",
+    "run_event_backtest",
     "sharpe_ratio",
     "sortino_ratio",
     "stationary_bootstrap_sharpe_ci",
     "turnover_penalized_weights",
+    "walk_forward_evaluate",
     "walk_forward_positions",
+    "walk_forward_splits",
 ]

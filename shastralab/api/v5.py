@@ -1,11 +1,13 @@
-"""ShastraLab v5 API: regime-switching factor-neutral optimizer."""
+"""ShastraLab v5 API: regime-switching factor-neutral optimizer and backtests."""
 
 from __future__ import annotations
 
 from collections.abc import Iterator
 from contextlib import contextmanager
 from datetime import datetime
+from typing import Annotated
 
+import pandas as pd
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field
 
@@ -13,8 +15,20 @@ from shastralab.api.v4_common import DEFAULT_AS_OF
 from shastralab.api.v4_common import utc as _utc
 from shastralab.governance.ledger import PolicyViolation
 from shastralab.pit import snapshot
-from shastralab.quant.portfolio import NeutralResult
-from shastralab.strategy import StrategySpec, market_panel, optimize
+from shastralab.quant.backtest import compute_metrics
+from shastralab.quant.event_backtest import Execution
+from shastralab.quant.execution import EPS
+from shastralab.quant.portfolio import NeutralConfig, NeutralResult
+from shastralab.quant.stats import sharpe_ratio
+from shastralab.quant.walkforward import walk_forward_evaluate
+from shastralab.schemas import BacktestMetrics
+from shastralab.strategy import (
+    StrategySpec,
+    backtest_spec,
+    market_panel,
+    optimize,
+    strategy_sha256,
+)
 
 router = APIRouter(prefix="/api/v5", tags=["v5"])
 
@@ -41,6 +55,44 @@ class OptimizeResponse(NeutralResult):
     sectors: dict[str, str]
 
 
+class BacktestRequest(BaseModel):
+    as_of: datetime = DEFAULT_AS_OF
+    spec: StrategySpec = StrategySpec(rebalance_every=21)
+    execution: Execution = "next_open"
+
+
+class BacktestResponse(BaseModel):
+    as_of: datetime
+    snapshot_hash: str
+    strategy_sha256: str
+    metrics: BacktestMetrics
+    equity: list[tuple[str, float]]
+    n_fills: int
+    n_partial: int
+    total_cost: float
+
+
+class WalkForwardRequest(BaseModel):
+    as_of: datetime = DEFAULT_AS_OF
+    spec: StrategySpec = StrategySpec(rebalance_every=21)
+    risk_aversions: list[Annotated[float, Field(gt=0, le=100)]] = Field(
+        default=[0.5, 1.0, 2.0], min_length=2, max_length=4
+    )
+    n_splits: int = Field(default=4, ge=2, le=10)
+    purge: int = Field(default=5, ge=0, le=60)
+    embargo: int = Field(default=5, ge=0, le=60)
+
+
+class WalkForwardResponse(BaseModel):
+    as_of: datetime
+    snapshot_hash: str
+    selected: list[str]
+    is_sharpe: list[dict[str, float]]
+    oos_sharpe: list[dict[str, float]]
+    oos_sharpe_stitched: float
+    pbo: float
+
+
 @router.post("/portfolio/optimize", response_model=OptimizeResponse)
 def optimize_portfolio(req: OptimizeRequest) -> OptimizeResponse:
     with _http_errors(), snapshot.freeze(_utc(req.as_of)) as snap:
@@ -51,4 +103,83 @@ def optimize_portfolio(req: OptimizeRequest) -> OptimizeResponse:
             as_of=snap.as_of,
             snapshot_hash=snap.hash,
             sectors=dict(req.spec.sectors),
+        )
+
+
+def _require_endpoint_cost_guard(spec: StrategySpec) -> None:
+    if spec.name == "regime_neutral" and spec.rebalance_every < 10:
+        raise ValueError("regime_neutral requires rebalance_every >= 10")
+
+
+@router.post("/backtest/event", response_model=BacktestResponse)
+def backtest_event(req: BacktestRequest) -> BacktestResponse:
+    with _http_errors(), snapshot.freeze(_utc(req.as_of)) as snap:
+        _require_endpoint_cost_guard(req.spec)
+        bars = snapshot.bars_tr(snap, req.spec.tickers)
+        result = backtest_spec(bars, req.spec, execution=req.execution)
+        start = req.spec.warmup
+        net = result.net_returns.iloc[start:]
+        gross = result.weights.abs().sum(axis=1).iloc[start:]
+        metrics = compute_metrics(
+            net,
+            net[gross > EPS],
+            n_trades=len({f.ts for f in result.fills}),
+        )
+        equity = [
+            (pd.Timestamp(ts).strftime("%Y-%m-%d"), float(value))
+            for ts, value in result.nav.iloc[start:].items()
+        ]
+        return BacktestResponse(
+            as_of=snap.as_of,
+            snapshot_hash=snap.hash,
+            strategy_sha256=strategy_sha256(req.spec),
+            metrics=metrics,
+            equity=equity,
+            n_fills=len(result.fills),
+            n_partial=sum(1 for fill in result.fills if fill.partial),
+            total_cost=float(result.costs.sum()),
+        )
+
+
+@router.post("/cv/walk-forward", response_model=WalkForwardResponse)
+def walk_forward(req: WalkForwardRequest) -> WalkForwardResponse:
+    with _http_errors(), snapshot.freeze(_utc(req.as_of)) as snap:
+        _require_endpoint_cost_guard(req.spec)
+        if req.spec.name != "regime_neutral":
+            raise ValueError("walk-forward requires a regime_neutral strategy")
+        bars = snapshot.bars_tr(snap, req.spec.tickers)
+        dump = req.spec.optimizer.model_dump()
+        returns: dict[str, pd.Series] = {}
+        for aversion in req.risk_aversions:
+            optimizer = NeutralConfig.model_validate(
+                {**dump, "risk_aversion": aversion}
+            )
+            candidate = StrategySpec(
+                name=req.spec.name,
+                sectors=dict(req.spec.sectors),
+                optimizer=optimizer,
+                rebalance_every=req.spec.rebalance_every,
+            )
+            result = backtest_spec(bars, candidate)
+            returns[f"ra={aversion:g}"] = result.net_returns.iloc[req.spec.warmup :]
+        wf = walk_forward_evaluate(
+            returns,
+            n_splits=req.n_splits,
+            purge=req.purge,
+            embargo=req.embargo,
+        )
+        return WalkForwardResponse(
+            as_of=snap.as_of,
+            snapshot_hash=snap.hash,
+            selected=wf.selected,
+            is_sharpe=[
+                {str(k): float(v) for k, v in row.items()}
+                for row in wf.is_sharpe.to_dict(orient="records")
+            ],
+            oos_sharpe=[
+                {str(k): float(v) for k, v in row.items()}
+                for row in wf.oos_sharpe.to_dict(orient="records")
+            ],
+            oos_sharpe_stitched=float(sharpe_ratio(wf.oos_returns)),
+            pbo=float(wf.pbo),
         )

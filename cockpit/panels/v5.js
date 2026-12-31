@@ -1,5 +1,6 @@
 let weightChart = null;
 let regimeChart = null;
+let equityChart = null;
 
 function table(headers, rows) {
   const t = document.createElement("table");
@@ -85,6 +86,35 @@ function regimeOption(regimeProbs) {
   };
 }
 
+function equityOption(equity) {
+  return {
+    backgroundColor: "transparent",
+    animation: false,
+    tooltip: { trigger: "axis" },
+    grid: { left: 64, right: 24, top: 24, bottom: 28 },
+    xAxis: {
+      type: "category",
+      data: equity.map((point) => point[0]),
+      axisLabel: { color: "#8ea3bd" },
+      axisLine: { lineStyle: { color: "#334155" } },
+    },
+    yAxis: {
+      type: "value",
+      scale: true,
+      axisLabel: { color: "#8ea3bd" },
+      splitLine: { lineStyle: { color: "#131d2c" } },
+    },
+    series: [{
+      name: "equity",
+      type: "line",
+      showSymbol: false,
+      data: equity.map((point) => Number(point[1])),
+      lineStyle: { color: "#38bdf8", width: 1.6 },
+      itemStyle: { color: "#38bdf8" },
+    }],
+  };
+}
+
 export function render(el, data) {
   const chartEl = el.querySelector("#v5-chart");
   const body = el.querySelector("#v5-body");
@@ -131,6 +161,66 @@ export function render(el, data) {
 
 export function mount() {
   const button = document.getElementById("v5-run-btn");
+  const backtestButton = document.getElementById("v5-bt-btn");
+  if (backtestButton) {
+    backtestButton.addEventListener("click", async () => {
+      const status = document.getElementById("v5-status");
+      const date = (document.getElementById("v5-date") || {}).value || "2021-12-31";
+      const risk = Number((document.getElementById("v5-risk") || {}).value || 1.0);
+      const cap = Number((document.getElementById("v5-cap") || {}).value || 0.25);
+      const turnover = Number((document.getElementById("v5-turnover") || {}).value || 0.5);
+      if (status) {
+        status.className = "";
+        status.textContent = "backtesting…";
+      }
+      try {
+        const resp = await fetch("/api/v5/backtest/event", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            as_of: `${date}T23:59:59Z`,
+            spec: {
+              rebalance_every: 21,
+              optimizer: {
+                risk_aversion: risk,
+                max_weight: cap,
+                max_turnover: turnover,
+              },
+            },
+          }),
+        });
+        const data = await resp.json();
+        if (resp.status !== 200) {
+          const detail = data && data.detail !== undefined ? data.detail : resp.statusText;
+          if (status) {
+            status.className = "red";
+            status.textContent = typeof detail === "string" ? detail : JSON.stringify(detail);
+          }
+          return;
+        }
+        const chartEl = document.getElementById("v5-equity");
+        if (chartEl) {
+          if (!equityChart) {
+            equityChart = echarts.init(chartEl, null, { renderer: "canvas" });
+          }
+          equityChart.setOption(equityOption(data.equity || []), true);
+        }
+        const m = data.metrics || {};
+        if (status) {
+          status.className = "green";
+          status.textContent =
+            `sharpe ${Number(m.sharpe).toFixed(3)} · ` +
+            `max drawdown ${Number(m.max_drawdown).toFixed(3)} · ` +
+            `fills ${data.n_fills} · partial fills ${data.n_partial}`;
+        }
+      } catch (err) {
+        if (status) {
+          status.className = "red";
+          status.textContent = String(err);
+        }
+      }
+    });
+  }
   if (!button) return;
   button.addEventListener("click", async () => {
     const status = document.getElementById("v5-status");
@@ -185,4 +275,5 @@ export function mount() {
 window.addEventListener("resize", () => {
   if (weightChart) weightChart.resize();
   if (regimeChart) regimeChart.resize();
+  if (equityChart) equityChart.resize();
 });

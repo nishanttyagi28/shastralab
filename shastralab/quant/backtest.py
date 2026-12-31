@@ -42,6 +42,20 @@ class CostModel:
     volume_impact_bps: float = 0.0
     max_turnover: float | None = None
 
+    def rate_bps(self, notional: float = 0.0, adv: float | None = None) -> float:
+        return (
+            self.cost_bps
+            + self.slippage_bps
+            + self.bid_ask_bps
+            + impact_bps(self.volume_impact_bps, abs(notional), adv)
+        )
+
+
+def impact_bps(coef_bps: float, notional: float, adv: float | None) -> float:
+    if coef_bps <= 0.0 or adv is None or not np.isfinite(adv) or adv <= 0.0:
+        return 0.0
+    return float(coef_bps * np.sqrt(np.clip(notional / adv, 0.0, 1.0)))
+
 
 def _cap_turnover(positions: pd.Series, max_turnover: float | None) -> pd.Series:
     if max_turnover is None:
@@ -136,6 +150,22 @@ def backtest_positions(
     net = (pos * asset - costs).iloc[:-1]
     pos, turnover = pos.iloc[:-1], turnover.iloc[:-1]
     equity = (1.0 + net).cumprod()
+    metrics = compute_metrics(
+        net,
+        net[pos != 0.0],
+        int((turnover.to_numpy() > 1e-12).sum()),
+        periods_per_year,
+    )
+    return BacktestResult(pos, net.rename("net_return"), equity.rename("equity"), metrics)
+
+
+def compute_metrics(
+    net: pd.Series,
+    active: pd.Series,
+    n_trades: int,
+    periods_per_year: int = PERIODS_PER_YEAR,
+) -> BacktestMetrics:
+    equity = (1.0 + net).cumprod()
     n = len(net)
     total_return = float(equity.iloc[-1] - 1.0) if n else 0.0
     if n == 0:
@@ -145,8 +175,7 @@ def backtest_positions(
     else:
         cagr = -1.0
     mdd = stats.max_drawdown(net)
-    active = net[pos != 0.0]
-    metrics = BacktestMetrics(
+    return BacktestMetrics(
         total_return=total_return,
         cagr=cagr,
         sharpe=stats.sharpe_ratio(net, periods_per_year),
@@ -155,9 +184,8 @@ def backtest_positions(
         calmar=float(cagr / abs(mdd)) if mdd < 0.0 else 0.0,
         volatility=float(net.std(ddof=1) * np.sqrt(periods_per_year)) if n > 1 else 0.0,
         win_rate=float((active > 0.0).mean()) if len(active) else 0.0,
-        n_trades=int((turnover.to_numpy() > 1e-12).sum()),
+        n_trades=int(n_trades),
     )
-    return BacktestResult(pos, net.rename("net_return"), equity.rename("equity"), metrics)
 
 
 def run_backtest(

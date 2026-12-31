@@ -9,7 +9,6 @@ from typing import Any
 
 import pandas as pd
 
-from shastralab import config
 from shastralab.governance.ledger import PolicyViolation
 from shastralab.hashing import sha256_json
 from shastralab.paper import (
@@ -32,8 +31,19 @@ from shastralab.paper.receipts import ReceiptComponents, get_receipt, load_compo
 from shastralab.pit import calendar as cal
 from shastralab.pit import snapshot
 from shastralab.pit.snapshot import bars_tr
+from shastralab.quant.execution import (
+    LEGACY_COSTS,
+    ExecutionConfig,
+    OrderEvent,
+    cash_delta,
+    complete_targets,
+    simulate_fill,
+    trade_notional,
+)
+from shastralab.quant.portfolio import decide
+from shastralab.strategy import StrategySpec, build_strategy, market_panel
 
-__all__ = ["book_state", "rebalance", "tick"]
+__all__ = ["book_state", "current_weights", "rebalance", "rebalance_strategy", "tick"]
 
 def _fill_bar(
     bars: pd.DataFrame, ticker: str, decided: datetime, as_of: datetime
@@ -65,13 +75,13 @@ def _insert_orders(
     held = {str(r["ticker"]) for r in conn.execute(
         "SELECT ticker FROM paper_positions WHERE abs(qty) > 1e-12")}
     iso, order_ids = decided.isoformat(), []
-    for ticker in sorted(set(weights) | held):
+    for ticker, weight in complete_targets(weights, held).items():
         order_id = sha256_json(
             {"receipt_hash": receipt_hash, "ticker": ticker, "decided_known_at": iso})
         conn.execute(
             "INSERT OR IGNORE INTO paper_orders (order_id, receipt_hash, ticker, "
             "decided_known_at, target_weight, status) VALUES (?, ?, ?, ?, ?, 'PENDING')",
-            (order_id, receipt_hash, ticker, iso, float(weights.get(ticker, 0.0))))
+            (order_id, receipt_hash, ticker, iso, float(weight)))
         order_ids.append(order_id)
     return order_ids
 
@@ -122,10 +132,19 @@ def _execute_fill(conn: Any, row: Any, bars: pd.DataFrame, as_of: datetime,
     positions: dict[str, tuple[float, float]] = state["positions"]
     qty_old = positions.get(ticker, (0.0, price))[0]
     target = float(row["target_weight"])
-    trade = target * base - qty_old * price
-    bps = float(config.TRANSACTION_COST_BPS)
-    state["cash"] -= trade + abs(trade) * bps / 1e4
-    qty_new = qty_old + trade / price
+    notional = trade_notional(target, base, qty_old, price)
+    order = OrderEvent(
+        order_id=str(row["order_id"]),
+        decided_at=parse_utc_iso(str(row["decided_known_at"])),
+        ts=pd.Timestamp(fill_time),
+        ticker=ticker,
+        quantity=notional / price,
+        price=price,
+    )
+    fill = simulate_fill(order, ExecutionConfig(LEGACY_COSTS, max_participation=None))
+    bps = fill.cost_bps
+    state["cash"] += cash_delta(fill)
+    qty_new = qty_old + fill.quantity
     positions[ticker] = (qty_new, price if qty_new != 0.0 else 0.0)
     conn.execute(
         "UPDATE paper_orders SET status = 'FILLED', fill_event_time = ?, "
@@ -134,11 +153,11 @@ def _execute_fill(conn: Any, row: Any, bars: pd.DataFrame, as_of: datetime,
     append_ledger(
         "paper", "paper.fill",
         {"order_id": str(row["order_id"]), "ticker": ticker, "fill_price": price,
-         "quantity": trade / price, "cost_bps": bps, "faithfulness": 1.0},
+         "quantity": fill.quantity, "cost_bps": bps, "faithfulness": 1.0},
         timestamp=as_of, ledger_path=ledger_path)
     return Fill(
         order_id=str(row["order_id"]), ticker=ticker, target_weight=target,
-        fill_event_time=fill_time, fill_price=price, quantity=trade / price, cost_bps=bps)
+        fill_event_time=fill_time, fill_price=price, quantity=fill.quantity, cost_bps=bps)
 
 def _apply_fills(v4_path: Path | None, pending: list[Any], bars: pd.DataFrame,
                  as_of: datetime, session_key: str,
@@ -229,6 +248,44 @@ def _run_tick(as_of: datetime, session_key: str, latest_session: Any, bars: pd.D
         timestamp=as_of, ledger_path=ledger_path)
     _save_tick(v4_path, session_key, report)
     return report
+
+def current_weights(
+    bars: pd.DataFrame, *, v4_path: Path | None = None
+) -> dict[str, float]:
+    conn = connect_v4(v4_path)
+    try:
+        _, positions, last_nav, _ = _load_state(conn)
+    finally:
+        conn.close()
+    closes = _latest_close(bars)
+    base = last_nav if last_nav > 0.0 else INITIAL_NAV
+    return {
+        ticker: qty * closes.get(ticker, avg) / base
+        for ticker, (qty, avg) in positions.items()
+    }
+
+
+def rebalance_strategy(
+    as_of: datetime,
+    spec: StrategySpec,
+    receipt_hash: str,
+    *,
+    v4_path: Path | None = None,
+    ledger_path: Path | None = None,
+) -> RebalanceReport:
+    when = cal.require_utc(as_of)
+    with snapshot.freeze(when) as snap:
+        bars = bars_tr(snap, spec.tickers)
+    panel = market_panel(bars, spec.tickers)
+    weights = decide(
+        build_strategy(spec),
+        panel.close,
+        current_weights(bars, v4_path=v4_path),
+    )
+    return rebalance(
+        when, weights, receipt_hash, v4_path=v4_path, ledger_path=ledger_path
+    )
+
 
 def tick(
     as_of: datetime, *, v4_path: Path | None = None, ledger_path: Path | None = None
