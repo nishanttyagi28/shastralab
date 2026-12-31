@@ -15,7 +15,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from shastralab.api import v4
+from shastralab.api import v4, v5
 from shastralab.config import ALL_TICKERS, DATA_DIR, ROOT
 from shastralab.config import asset_class as ticker_asset_class
 from shastralab.evals.suite import AgentConfig, generate_answer
@@ -716,6 +716,7 @@ def create_app(data_dir: Path | str | None = None) -> FastAPI:
 
     app.include_router(v4.router)
     app.include_router(v4.ws_router)
+    app.include_router(v5.router)
     cockpit_dir = ROOT / "cockpit"
     if cockpit_dir.exists():
         app.mount("/cockpit", StaticFiles(directory=str(cockpit_dir), html=True), name="cockpit")

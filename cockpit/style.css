@@ -168,3 +168,21 @@ main { padding: 14px 18px 28px; max-width: 1400px; margin: 0 auto; }
     transparent 2px 6px
   );
 }
+
+.v5-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 10px;
+  font-size: 12px;
+}
+
+.v5-table th,
+.v5-table td {
+  padding: 4px 8px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+}
+
+.v5-table th { color: var(--muted); font-weight: 600; }
+#v5-status.red { color: var(--red); font-weight: 700; }
+#v5-status.green { color: var(--green); font-weight: 700; }

@@ -4,6 +4,7 @@ import { render as renderIc } from "./panels/ic_graph.js";
 import { render as renderWargame } from "./panels/wargame.js";
 import { render as renderContagion } from "./panels/contagion.js";
 import { render as renderReceipts } from "./panels/receipts.js";
+import { mount as mountV5 } from "./panels/v5.js";
 
 const SCRUB_START = Date.UTC(2020, 0, 1);
 const SCRUB_END = Date.UTC(2021, 11, 31, 23, 59);
@@ -233,4 +234,5 @@ scrubEl.value = String(asOfToScrubValue(state.asOf));
 scrubLabel.textContent = state.asOf;
 window.__AQ = state;
 wireControls();
+mountV5();
 connect();

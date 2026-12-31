@@ -71,3 +71,10 @@ JAIL_THRESHOLDS = {
     "max_param_variants": JAIL_MAX_PARAM_VARIANTS,
     "min_param_stable_frac": JAIL_MIN_PARAM_STABLE_FRAC,
 }
+
+# v5: default sleeves for the factor-neutral book (each sleeve needs >= 2 names to trade)
+SECTORS = {
+    "AAPL": "US Equity", "MSFT": "US Equity", "SPY": "US Equity",
+    "HDFCBANK.NS": "India Equity", "RELIANCE.NS": "India Equity",
+    "GLD": "Macro Hedge", "TLT": "Macro Hedge",
+}

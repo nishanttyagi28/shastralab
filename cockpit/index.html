@@ -11,6 +11,7 @@
   <link rel="modulepreload" href="/cockpit/panels/wargame.js">
   <link rel="modulepreload" href="/cockpit/panels/contagion.js">
   <link rel="modulepreload" href="/cockpit/panels/receipts.js">
+  <link rel="modulepreload" href="/cockpit/panels/v5.js">
 </head>
 <body>
   <header class="topbar">
@@ -35,6 +36,7 @@
       <button class="tab" data-panel="contagion" type="button">P4 CONTAGION</button>
       <button class="tab" data-panel="ic" type="button">P5 IC DEBATE</button>
       <button class="tab" data-panel="receipts" type="button">P6 RECEIPTS</button>
+      <button class="tab" data-panel="v5" type="button">V5 NEUTRAL BOOK</button>
     </nav>
     <section id="panel-timetravel" class="panel active">
       <div class="panel-head">
@@ -109,6 +111,26 @@ rebalance: weekly</textarea>
         <button id="receipts-btn" type="button">REFRESH BOOK</button>
       </div>
       <div id="receipts-panel" class="panel-body"></div>
+    </section>
+    <section id="panel-v5" class="panel">
+      <div class="panel-head">
+        <h2>V5 Neutral Book</h2>
+        <span class="hint">regime-switching factor-neutral long/short optimizer</span>
+      </div>
+      <div class="action-bar">
+        <label for="v5-date">DATE</label>
+        <input id="v5-date" type="date" value="2021-12-31">
+        <label for="v5-risk">RISK</label>
+        <input id="v5-risk" type="number" min="0.01" max="100" step="0.1" value="1.0">
+        <label for="v5-cap">CAP</label>
+        <input id="v5-cap" type="number" min="0.01" max="1" step="0.01" value="0.25">
+        <label for="v5-turnover">TURNOVER</label>
+        <input id="v5-turnover" type="number" min="0" max="8" step="0.05" value="0.5">
+        <button id="v5-run-btn" type="button">OPTIMIZE</button>
+        <span id="v5-status"></span>
+      </div>
+      <div id="v5-chart" class="chart small"></div>
+      <div id="v5-body" class="panel-body"></div>
     </section>
   </main>
   <script src="/cockpit/vendor/echarts.min.js"></script>

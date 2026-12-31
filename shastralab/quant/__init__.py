@@ -18,10 +18,14 @@ from shastralab.quant.cpcv import (
     holm_bonferroni,
 )
 from shastralab.quant.portfolio import (
+    NeutralConfig,
+    NeutralResult,
     PortfolioBacktestResult,
     backtest_portfolio,
+    decide,
     equal_weight,
     hrp_weights,
+    regime_neutral_weights,
     risk_parity_weights,
     turnover_penalized_weights,
 )
@@ -29,6 +33,7 @@ from shastralab.quant.regimes import (
     REGIME_NAMES,
     detect_regimes,
     detect_regimes_panel,
+    regime_probs,
 )
 from shastralab.quant.stats import (
     ADFResult,
@@ -59,6 +64,8 @@ __all__ = [
     "CPCVResult",
     "CointegrationResult",
     "CostModel",
+    "NeutralConfig",
+    "NeutralResult",
     "PortfolioBacktestResult",
     "REGIME_NAMES",
     "StrategyComparison",
@@ -72,6 +79,7 @@ __all__ = [
     "cornish_fisher_var",
     "cpcv_evaluate",
     "cpcv_splits",
+    "decide",
     "deflated_sharpe_ratio",
     "detect_regimes",
     "detect_regimes_panel",
@@ -87,6 +95,8 @@ __all__ = [
     "momentum_signal",
     "newey_west_tstat",
     "realized_volatility",
+    "regime_neutral_weights",
+    "regime_probs",
     "risk_parity_weights",
     "run_backtest",
     "sharpe_ratio",

@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import logging
+
 import numpy as np
 import pandas as pd
 from hmmlearn.hmm import GaussianHMM
@@ -9,6 +11,8 @@ from scipy.special import logsumexp
 
 from shastralab import config
 from shastralab.config import SEED
+
+logging.getLogger("hmmlearn").setLevel(logging.CRITICAL)
 
 PERIODS_PER_YEAR = 252
 
@@ -30,14 +34,30 @@ def _fit_hmm(x: np.ndarray, n_states: int, seed: int, n_init: int = 3) -> Gaussi
         )
         try:
             model.fit(x)
+            ll = float(model.score(x))
         except ValueError:  # hmmlearn rejects degenerate initialisations
             continue
-        ll = float(model.score(x))
         if best is None or ll > best[0]:
             best = (ll, model)
     if best is None:
         raise RuntimeError("GaussianHMM did not fit for any initialisation")
     return best[1]
+
+
+def regime_probs(returns: np.ndarray, n_states: int = 3, seed: int = SEED) -> np.ndarray:
+    """(T, n_states) forward-filtered P(state_t | r_<=t); columns follow REGIME_NAMES."""
+    if n_states not in REGIME_NAMES:
+        raise ValueError(f"n_states must be one of {sorted(REGIME_NAMES)}")
+    r = np.asarray(returns, dtype=float)
+    x = (r - r.mean()) / (r.std() or 1.0)
+    try:
+        model = _fit_hmm(x.reshape(-1, 1), n_states, seed)
+        p = filtered_probs(model, state_order(model), x)
+        if not np.all(np.isfinite(p)):
+            raise ValueError("non-finite regime probabilities")
+    except (ValueError, RuntimeError):
+        return np.full((len(r), n_states), 1.0 / n_states)
+    return p
 
 
 def state_order(model: GaussianHMM) -> np.ndarray:

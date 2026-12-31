@@ -92,6 +92,25 @@ def _hmm_labels(factor: np.ndarray, seed: int) -> tuple[np.ndarray, np.ndarray, 
     return labels, model.transmat_[order][:, order], model.startprob_[order]
 
 
+def regime_moments(
+    returns: np.ndarray, labels: np.ndarray, n_states: int = K_STATES, min_obs: int = 4
+) -> tuple[np.ndarray, np.ndarray]:
+    """Per-state (means (K, N), Ledoit-Wolf covariances (K, N, N))."""
+    n_assets = returns.shape[1]
+    overall = LedoitWolf().fit(returns).covariance_
+    overall = 0.5 * (overall + overall.T)
+    mus, covs = np.zeros((n_states, n_assets)), np.zeros((n_states, n_assets, n_assets))
+    for state in range(n_states):
+        rows = returns[labels == state]
+        if len(rows) >= min_obs:
+            cov = LedoitWolf().fit(rows).covariance_
+            mus[state], covs[state] = rows.mean(axis=0), 0.5 * (cov + cov.T)
+        else:
+            mus[state] = rows.mean(axis=0) if len(rows) else np.zeros(n_assets)
+            covs[state] = overall
+    return mus, covs
+
+
 def _fit_regimes(log_returns: np.ndarray, seed: int = 42) -> RegimeModel:
     n_obs, n_assets = log_returns.shape
     factor = log_returns.mean(axis=1)
@@ -99,17 +118,7 @@ def _fit_regimes(log_returns: np.ndarray, seed: int = 42) -> RegimeModel:
         labels, transition, start = _hmm_labels(factor, seed)
     else:
         labels, transition, start = _empirical_labels(factor)
-    overall = LedoitWolf().fit(log_returns).covariance_
-    overall = 0.5 * (overall + overall.T)
-    mus, covs = np.zeros((K_STATES, n_assets)), np.zeros((K_STATES, n_assets, n_assets))
-    for state in range(K_STATES):
-        rows = log_returns[labels == state]
-        if len(rows) >= 4:
-            cov = LedoitWolf().fit(rows).covariance_
-            mus[state], covs[state] = rows.mean(axis=0), 0.5 * (cov + cov.T)
-        else:
-            mus[state] = rows.mean(axis=0) if len(rows) else np.zeros(n_assets)
-            covs[state] = overall
+    mus, covs = regime_moments(log_returns, labels)
     weights = np.full(n_assets, 1.0 / n_assets)
     state_vols = np.array(
         [float(np.sqrt(max(weights @ covs[s] @ weights, 0.0))) for s in range(K_STATES)]
