@@ -14,6 +14,19 @@ paper book and a browser Cockpit.
 Everything needed for the offline demos and tests is in the repository: cached prices
 and a committed real 2020-2021 PIT fixture slice. No LLM server is required.
 
+## v5
+
+- Regime-switching factor-neutral optimizer: long/short weights neutral to market beta,
+  sector and momentum, under gross, position and turnover caps.
+- Event-driven backtester and walk-forward purged CV sharing the same execution and cost
+  kernel as the paper book.
+- Scheduled paper trading with a broker adapter, slippage-aware fills, immutable run
+  receipts and drawdown/CUSUM/staleness kill-switches.
+- Hugging Face Spaces CPU Docker deployment that bootstraps committed fixtures on startup,
+  serves the Cockpit at `/`, and exposes `/api/v5/health` with no secrets.
+
+See [docs/SHASTRALAB_V5_SPEC.md](docs/SHASTRALAB_V5_SPEC.md) for the full design.
+
 ## Screenshots
 
 ![v4 Time Machine](docs/screenshots/cockpit_v4_timemachine.png)
@@ -122,6 +135,7 @@ AgentEval gate and default CLI check:
   pillar details, architecture diagram, Docker, refresh jobs, deployment, warehouse and
   marts, eval notes.
 - [v4 architecture and implementation spec](docs/SHASTRALAB_V4_SPEC.md)
+- [v5 architecture and implementation spec](docs/SHASTRALAB_V5_SPEC.md)
 - [Causal strategy DSL grammar](shastralab/dsl/GRAMMAR.md)
 - [AgentEval gate notes](evals/agenteval/README.md)
 - [Power BI star-schema reference](data/bi_marts/SCHEMA.md)

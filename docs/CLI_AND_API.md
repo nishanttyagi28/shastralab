@@ -217,6 +217,89 @@ timestamps are timezone-aware UTC; naive datetimes are rejected.
   `run_ic` and `run_paper`; every panel message includes `snapshot_hash` and the client
   drops messages whose hash does not match the current header.
 
+## ShastraLab v5
+
+v5 adds a regime-switching factor-neutral book, an event-driven backtester and
+walk-forward CV, a scheduled paper-trading path with run receipts and a Hugging Face
+Spaces CPU deployment. See [SHASTRALAB_V5_SPEC.md](SHASTRALAB_V5_SPEC.md).
+
+### v5 CLI commands
+
+```bash
+# paper trading (daily slot is 22:00 UTC on weekdays; --online refreshes PIT bars)
+.venv/bin/python -m shastralab.cli paper run --receipt-hash H --as-of 2021-06-01T22:00:00+00:00
+.venv/bin/python -m shastralab.cli paper run --receipt-hash H --online
+.venv/bin/python -m shastralab.cli paper run --receipt-hash H --loop --max-runs 5
+.venv/bin/python -m shastralab.cli paper runs --limit 20
+
+# Overfit Jail evaluation for a StrategySpec JSON file (default StrategySpec())
+.venv/bin/python -m shastralab.cli paper evaluate --as-of 2021-12-31T23:59:59+00:00 --spec spec.json
+
+# Hugging Face Space smoke check and bundle builder
+python -m shastralab.deploy http://127.0.0.1:7860
+python scripts/build_space.py /tmp/space
+```
+
+`paper run` prints one sorted JSON line `{"run_hash": ..., **receipt}` per run and exits
+`0` on success, `1` on `ValueError`/`PolicyViolation`, and `3` when the run is `HALTED`.
+
+### v5 REST endpoints
+
+| Method | Path | Request / response |
+|---|---|---|
+| POST | `/api/v5/portfolio/optimize` | `OptimizeRequest` (`as_of`, `spec`, `prev_weights`) -> `OptimizeResponse`; 422 |
+| POST | `/api/v5/backtest/event` | `BacktestRequest` (`as_of`, `spec`, `execution`) -> `BacktestResponse`; 422 |
+| POST | `/api/v5/cv/walk-forward` | `WalkForwardRequest` -> `WalkForwardResponse`; 422 |
+| POST | `/api/v5/paper/run` | `RunRequest` (`as_of`, `receipt_hash`, `spec`) -> `RunResponse`; 409, 422 |
+| GET | `/api/v5/paper/runs?limit=50` | `list[RunResponse]`; 422 |
+| GET | `/api/v5/health` | `ReadyResponse` (`status`, `pit_ready`, `cockpit_ready`, `ledger_ok`, `n_bars`); 503 with `status="degraded"` when unhealthy |
+
+The HTTP paper path always uses `SimulatedBroker()` and `refresh_offline`; external
+brokers and network refresh are CLI-only. The public demo Space blocks `POST` under
+`/api/v4/paper/`, `/api/v4/governance/` and `/api/v5/paper/` with 403
+`{"detail": "disabled on the public demo"}`; GET routes and `/ws/cockpit` stay open.
+
+### v5 environment variables
+
+| Variable | Meaning |
+|---|---|
+| `SHASTRALAB_BROKER` | `simulated` (default) or `alpaca_paper` |
+| `APCA_API_KEY_ID`, `APCA_API_SECRET_KEY` | Alpaca paper credentials, only when `SHASTRALAB_BROKER=alpaca_paper`; missing key raises naming the variable, never its value |
+| `SHASTRALAB_AUM` | Optional AUM override for brokers |
+| `SHASTRALAB_MODEL_CACHE` | Optional model cache directory |
+
+The Space image sets `HF_HUB_OFFLINE=1`, `SHASTRA_RAG_BACKEND=cited` and
+`SHASTRALAB_BROKER=simulated` itself, so no environment variable or secret needs to be
+configured in the Space settings.
+
+Daily paper cron line (host clock in UTC):
+
+```cron
+5 22 * * 1-5 cd /srv/shastralab && .venv/bin/python -m shastralab.cli paper run --receipt-hash $HASH --online
+```
+
+### Hugging Face Spaces runbook
+
+```bash
+python scripts/build_space.py /tmp/space
+docker build -t shastralab-space /tmp/space
+docker run --rm -d --name sl --cpus 2 --memory 16g -p 7860:7860 shastralab-space
+python -m shastralab.deploy http://127.0.0.1:7860
+docker stop sl
+
+pip install -U huggingface_hub && hf auth login
+hf repos create <user>/shastralab --repo-type space --space-sdk docker
+hf upload <user>/shastralab /tmp/space . --repo-type space
+python -m shastralab.deploy https://<user>-shastralab.hf.space
+```
+
+Use `hf upload` rather than a plain `git push`, since the Hub expects binary files such
+as Parquet to go through its large-file storage. The Space bundle contains
+`pyproject.toml`, `LICENSE`, `shastralab/`, `cockpit/`, `tests/fixtures/pit/`, and
+`deploy/hf/Dockerfile` and `deploy/hf/README.md` at the bundle root. The container boots
+from committed fixtures, creates `data/pit.duckdb`, the v4 schema and the audit ledger at
+startup, redirects `/` to `/cockpit/`, and runs as uid 1000 on port 7860.
+
 ## Architecture
 
 ```mermaid

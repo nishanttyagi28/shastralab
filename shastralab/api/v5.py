@@ -4,16 +4,19 @@ from __future__ import annotations
 
 from collections.abc import Iterator
 from contextlib import contextmanager
-from datetime import datetime
-from typing import Annotated
+from datetime import date, datetime
+from pathlib import Path
+from typing import Annotated, Literal
 
 import pandas as pd
 from fastapi import APIRouter, HTTPException, Query
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
+from shastralab import config
 from shastralab.api.v4_common import DEFAULT_AS_OF
 from shastralab.api.v4_common import utc as _utc
-from shastralab.governance.ledger import PolicyViolation
+from shastralab.governance.ledger import AuditLedger, PolicyViolation
 from shastralab.paper.broker import SimulatedBroker
 from shastralab.paper.scheduler import (
     RunReceipt,
@@ -225,3 +228,34 @@ def paper_runs(
             RunResponse(run_hash=receipt.run_hash, receipt=receipt)
             for receipt in list_runs(limit)
         ]
+
+
+class ReadyResponse(BaseModel):
+    status: Literal["ok", "degraded"]
+    pit_ready: bool
+    cockpit_ready: bool
+    ledger_ok: bool
+    n_bars: int
+
+
+@router.get("/health", response_model=ReadyResponse)
+def health() -> ReadyResponse | JSONResponse:
+    n_bars = 0
+    if Path(config.PIT_PATH).exists():
+        snap = snapshot.cached_freeze(date(2021, 12, 31))
+        n_bars = snapshot.row_counts(snap)["bars"]
+    pit_ready = n_bars > 0
+    cockpit_ready = (config.ROOT / "cockpit" / "index.html").is_file()
+    ledger_path = Path(config.LEDGER_PATH)
+    ledger_ok = ledger_path.exists() and AuditLedger(ledger_path).verify_chain()
+    ready = pit_ready and cockpit_ready and ledger_ok
+    body = ReadyResponse(
+        status="ok" if ready else "degraded",
+        pit_ready=pit_ready,
+        cockpit_ready=cockpit_ready,
+        ledger_ok=ledger_ok,
+        n_bars=int(n_bars),
+    )
+    if ready:
+        return body
+    return JSONResponse(status_code=503, content=body.model_dump())
