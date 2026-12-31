@@ -41,6 +41,14 @@ CREATE TABLE IF NOT EXISTS paper_positions (
 CREATE TABLE IF NOT EXISTS paper_cash (
   id INTEGER PRIMARY KEY CHECK (id = 1), cash REAL NOT NULL);
 CREATE TABLE IF NOT EXISTS paper_state (key TEXT PRIMARY KEY, value TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS paper_runs (
+  run_id TEXT PRIMARY KEY, as_of TEXT NOT NULL, receipt_hash TEXT NOT NULL,
+  run_hash TEXT NOT NULL, body_json TEXT NOT NULL, ledger_seq INTEGER NOT NULL,
+  UNIQUE (as_of, receipt_hash));
+CREATE TRIGGER IF NOT EXISTS paper_runs_no_update BEFORE UPDATE ON paper_runs
+  BEGIN SELECT RAISE(ABORT, 'paper_runs is immutable'); END;
+CREATE TRIGGER IF NOT EXISTS paper_runs_no_delete BEFORE DELETE ON paper_runs
+  BEGIN SELECT RAISE(ABORT, 'paper_runs is immutable'); END;
 """
 
 @dataclass(frozen=True)
@@ -216,8 +224,14 @@ def _verify_trial_row(comp: Any, v4_path: Path | None) -> None:
         if gate in findings and not math.isclose(findings[gate], value, rel_tol=1e-6, abs_tol=1e-9):
             raise PolicyViolation(f"trial gate {gate} value mismatch")
 
-from shastralab.paper import book, killswitch, receipts  # noqa: E402
-from shastralab.paper.book import book_state, rebalance, tick  # noqa: E402
+from shastralab.paper import book, broker, killswitch, receipts  # noqa: E402
+from shastralab.paper.book import STRATEGY_KIND, book_state, rebalance, tick  # noqa: E402
+from shastralab.paper.broker import (  # noqa: E402
+    AlpacaPaperBroker,
+    BrokerAdapter,
+    SimulatedBroker,
+    broker_from_env,
+)
 from shastralab.paper.killswitch import (  # noqa: E402
     CusumResult,
     KillEvent,
@@ -238,10 +252,12 @@ from shastralab.paper.receipts import (  # noqa: E402
 )
 
 __all__ = [
-    "CusumResult", "Fill", "GitState", "KillEvent", "RebalanceReport", "ReceiptComponents",
-    "TickReport", "append_ledger", "approve_exact", "book", "book_state", "book_status",
-    "connect_v4", "cusum_alpha_decay", "enforce", "get_receipt", "git_head", "git_state",
-    "is_clean", "killswitch", "load_components", "max_drawdown", "now_iso", "parse_utc_iso",
-    "propose", "rebalance", "receipts", "record_event", "resolve_ledger_path",
-    "resolve_v4_path", "staleness_sessions", "tick", "verify_receipt", "weights_sha256",
+    "AlpacaPaperBroker", "BrokerAdapter", "CusumResult", "Fill", "GitState", "KillEvent",
+    "RebalanceReport", "ReceiptComponents", "STRATEGY_KIND", "SimulatedBroker", "TickReport",
+    "append_ledger", "approve_exact", "book", "book_state", "book_status", "broker",
+    "broker_from_env", "connect_v4", "cusum_alpha_decay", "enforce", "get_receipt",
+    "git_head", "git_state", "is_clean", "killswitch", "load_components", "max_drawdown",
+    "now_iso", "parse_utc_iso", "propose", "rebalance", "receipts", "record_event",
+    "resolve_ledger_path", "resolve_v4_path", "staleness_sessions", "tick", "verify_receipt",
+    "weights_sha256",
 ]

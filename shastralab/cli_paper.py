@@ -4,8 +4,11 @@ from __future__ import annotations
 
 import argparse
 import json
+from collections.abc import Callable
 from datetime import UTC, date, datetime
 from pathlib import Path
+
+import httpx
 
 from shastralab import config
 from shastralab.ic import (
@@ -15,15 +18,26 @@ from shastralab.ic import (
     calibration_report,
     run_debate,
 )
+from shastralab.jail.promote import evaluate_strategy
 from shastralab.paper import (
     ReceiptComponents,
     approve_exact,
     book,
     book_state,
+    broker_from_env,
     propose,
+)
+from shastralab.paper.scheduler import (
+    RunReceipt,
+    latest_slot,
+    list_runs,
+    refresh_online,
+    run_once,
+    run_worker,
 )
 from shastralab.pit import snapshot
 from shastralab.pit.calendar import require_utc
+from shastralab.strategy import StrategySpec
 
 
 def parse_dt(value: str) -> datetime:
@@ -141,6 +155,77 @@ def cmd_paper(args: argparse.Namespace) -> int:
         return 1
 
 
+def _load_spec(raw: str | None) -> StrategySpec:
+    if not raw:
+        return StrategySpec()
+    return StrategySpec.model_validate_json(Path(raw).read_text(encoding="utf-8"))
+
+
+def _http_fetch(url: str) -> bytes:
+    response = httpx.get(url, timeout=20, headers={"User-Agent": "shastralab"})
+    response.raise_for_status()
+    return response.content
+
+
+def _online_refresh(tickers: list[str]) -> Callable[[datetime], dict[str, int]]:
+    def refresh(when: datetime) -> dict[str, int]:
+        return refresh_online(when, tickers, _http_fetch)
+
+    return refresh
+
+
+def _run_line(receipt: RunReceipt) -> str:
+    payload = {"run_hash": receipt.run_hash, **receipt.model_dump(mode="json")}
+    return json.dumps(payload, sort_keys=True)
+
+
+def _paper_run(args: argparse.Namespace) -> int:
+    spec = _load_spec(args.spec)
+    broker = broker_from_env()
+    refresh: Callable[[datetime], dict[str, int]] | None = (
+        _online_refresh(spec.tickers) if args.online else None
+    )
+    if args.loop:
+        last: RunReceipt | None = None
+
+        def job(slot: datetime) -> RunReceipt:
+            nonlocal last
+            receipt = run_once(
+                slot, args.receipt_hash, spec, broker=broker, refresh=refresh
+            )
+            print(_run_line(receipt))
+            last = receipt
+            return receipt
+
+        run_worker(job, max_runs=args.max_runs)
+        return 3 if last is not None and last.status == "HALTED" else 0
+    when = parse_dt(args.as_of) if args.as_of else latest_slot(datetime.now(UTC))
+    receipt = run_once(
+        when, args.receipt_hash, spec, broker=broker, refresh=refresh
+    )
+    print(_run_line(receipt))
+    return 3 if receipt.status == "HALTED" else 0
+
+
+def cmd_paper_v5(args: argparse.Namespace) -> int:
+    try:
+        if args.paper_cmd == "runs":
+            for receipt in list_runs(args.limit):
+                print(_run_line(receipt))
+            return 0
+        if args.paper_cmd == "evaluate":
+            when = parse_dt(args.as_of)
+            spec = _load_spec(args.spec)
+            with snapshot.freeze(when) as snap:
+                report = evaluate_strategy(snap, spec, args.family)
+            print(json.dumps(report.model_dump(mode="json"), sort_keys=True))
+            return 0
+        return _paper_run(args)
+    except ValueError as exc:
+        print(f"error={exc}")
+        return 1
+
+
 def demo_w4() -> int:
     if not Path(config.PIT_PATH).exists():
         from shastralab.cli import ingest_fixtures
@@ -194,3 +279,19 @@ def register(sub: argparse._SubParsersAction[argparse.ArgumentParser]) -> None:
     p_tick.set_defaults(func=cmd_paper)
     p_status = psub.add_parser("status")
     p_status.set_defaults(func=cmd_paper)
+    p_run = psub.add_parser("run")
+    p_run.add_argument("--receipt-hash", required=True)
+    p_run.add_argument("--as-of", default=None)
+    p_run.add_argument("--spec", default=None)
+    p_run.add_argument("--online", action="store_true")
+    p_run.add_argument("--loop", action="store_true")
+    p_run.add_argument("--max-runs", type=int, default=None)
+    p_run.set_defaults(func=cmd_paper_v5)
+    p_runs = psub.add_parser("runs")
+    p_runs.add_argument("--limit", type=int, default=50)
+    p_runs.set_defaults(func=cmd_paper_v5)
+    p_eval = psub.add_parser("evaluate")
+    p_eval.add_argument("--as-of", required=True)
+    p_eval.add_argument("--spec", default=None)
+    p_eval.add_argument("--family", default="v5")
+    p_eval.set_defaults(func=cmd_paper_v5)

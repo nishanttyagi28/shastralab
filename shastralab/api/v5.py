@@ -8,12 +8,19 @@ from datetime import datetime
 from typing import Annotated
 
 import pandas as pd
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Query
 from pydantic import BaseModel, Field
 
 from shastralab.api.v4_common import DEFAULT_AS_OF
 from shastralab.api.v4_common import utc as _utc
 from shastralab.governance.ledger import PolicyViolation
+from shastralab.paper.broker import SimulatedBroker
+from shastralab.paper.scheduler import (
+    RunReceipt,
+    list_runs,
+    refresh_offline,
+    run_once,
+)
 from shastralab.pit import snapshot
 from shastralab.quant.backtest import compute_metrics
 from shastralab.quant.event_backtest import Execution
@@ -91,6 +98,17 @@ class WalkForwardResponse(BaseModel):
     oos_sharpe: list[dict[str, float]]
     oos_sharpe_stitched: float
     pbo: float
+
+
+class RunRequest(BaseModel):
+    as_of: datetime
+    receipt_hash: str
+    spec: StrategySpec = StrategySpec()
+
+
+class RunResponse(BaseModel):
+    run_hash: str
+    receipt: RunReceipt
 
 
 @router.post("/portfolio/optimize", response_model=OptimizeResponse)
@@ -183,3 +201,27 @@ def walk_forward(req: WalkForwardRequest) -> WalkForwardResponse:
             oos_sharpe_stitched=float(sharpe_ratio(wf.oos_returns)),
             pbo=float(wf.pbo),
         )
+
+
+@router.post("/paper/run", response_model=RunResponse)
+def paper_run(req: RunRequest) -> RunResponse:
+    with _http_errors():
+        receipt = run_once(
+            req.as_of,
+            req.receipt_hash,
+            req.spec,
+            broker=SimulatedBroker(),
+            refresh=refresh_offline,
+        )
+        return RunResponse(run_hash=receipt.run_hash, receipt=receipt)
+
+
+@router.get("/paper/runs", response_model=list[RunResponse])
+def paper_runs(
+    limit: int = Query(default=50, ge=1, le=500),
+) -> list[RunResponse]:
+    with _http_errors():
+        return [
+            RunResponse(run_hash=receipt.run_hash, receipt=receipt)
+            for receipt in list_runs(limit)
+        ]

@@ -115,6 +115,42 @@ function equityOption(equity) {
   };
 }
 
+function runsBox(panel) {
+  let box = panel.querySelector("#v5-runs");
+  if (!box) {
+    box = document.createElement("div");
+    box.id = "v5-runs";
+    panel.appendChild(box);
+  }
+  return box;
+}
+
+async function loadRuns(panel) {
+  const box = runsBox(panel);
+  try {
+    const resp = await fetch("/api/v5/paper/runs?limit=10");
+    if (!resp.ok) {
+      box.textContent = "no scheduled runs";
+      return;
+    }
+    const runs = await resp.json();
+    if (!Array.isArray(runs) || runs.length === 0) {
+      box.textContent = "no scheduled runs";
+      return;
+    }
+    const rows = runs.map(({ run_hash, receipt }) => [
+      receipt.as_of,
+      receipt.status,
+      Number(receipt.nav).toFixed(4),
+      receipt.n_fills,
+      String(run_hash).slice(0, 12),
+    ]);
+    box.replaceChildren(table(["As of", "Status", "NAV", "Fills", "Run"], rows));
+  } catch (err) {
+    box.textContent = "no scheduled runs";
+  }
+}
+
 export function render(el, data) {
   const chartEl = el.querySelector("#v5-chart");
   const body = el.querySelector("#v5-body");
@@ -160,6 +196,8 @@ export function render(el, data) {
 }
 
 export function mount() {
+  const panel = document.getElementById("panel-v5");
+  if (panel) loadRuns(panel);
   const button = document.getElementById("v5-run-btn");
   const backtestButton = document.getElementById("v5-bt-btn");
   if (backtestButton) {
@@ -224,7 +262,6 @@ export function mount() {
   if (!button) return;
   button.addEventListener("click", async () => {
     const status = document.getElementById("v5-status");
-    const panel = document.getElementById("panel-v5");
     const date = (document.getElementById("v5-date") || {}).value || "2021-12-31";
     const risk = Number((document.getElementById("v5-risk") || {}).value || 1.0);
     const cap = Number((document.getElementById("v5-cap") || {}).value || 0.25);
@@ -263,6 +300,7 @@ export function mount() {
         status.textContent = `optimized as of ${data.as_of}`;
       }
       if (panel) render(panel, data);
+      if (panel) runsBox(panel);
     } catch (err) {
       if (status) {
         status.className = "red";
