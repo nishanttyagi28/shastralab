@@ -9,10 +9,12 @@ dependencies = [
     "fastapi",
     "hmmlearn",
     "httpx",
+    "lightgbm",
     "numpy",
     "pandas",
     "pyarrow",
     "pydantic",
+    "pypdf",
     "rank-bm25",
     "scikit-learn",
     "scipy",
@@ -49,6 +51,7 @@ ignore_missing_imports = true
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-ra"
+pythonpath = ["."]
 
 [build-system]
 requires = ["setuptools>=68"]
